@@ -30,123 +30,136 @@
 
 <style>
 :root{
-  --bg:#f6f6f2; --surface:#ffffff; --line:#d9dad1; --field:#8d907f;
-  --ink:#253955; --muted:#5c684f; --accent:#ccac28; --accent-hover:#dfc24d; --accent-quiet:#806a24;
-  --navy:#253955; --navy-hover:#354d6b; --live:#c62828; --ok:#2e7d32; --focus:#806a24;
-  --font-display:'Cinzel','Lato',Georgia,serif; --font-body:'Lato',system-ui,sans-serif;
-  --r:8px; --ratio:16/9;
+  /* Styleguide Brasil de Joelhos — tokens originais da v1.1 */
+  --color-background:#ffffff; --color-surface:#bcbeb2; --color-border:#bcbeb2; --color-support:#979aac;
+  --color-ink:#253955; --color-muted:#657259; --color-primary:#253955; --color-accent-quiet:#806a24;
+  --color-accent:#ccac28; --color-primary-lift:#657259; --color-focus:#806a24; --color-navy-petrol:#253955;
+  --font-display:'Cinzel','Lato',Georgia,serif; --font-heading:'Lato',system-ui,sans-serif; --font-body:'Lato',system-ui,sans-serif;
+  --space-xs:.5rem; --space-sm:1rem; --space-md:1.5rem; --space-lg:2.5rem; --space-xl:4rem;
+  --radius:6px;
+  /* Estados que a v1.1 já usava como valores soltos */
+  --state-hover:#eff0ec; --state-accent-hover:#dfc24d; --state-navy-hover:#354d6b;
+  /* Exceções funcionais documentadas (não existem no styleguide):
+     - vermelho = convenção universal de "ao vivo"; verde = telão conectado;
+     - campos de texto usam a borda --color-muted (token oficial), porque --color-border tem
+       contraste 1,9:1 com o branco, abaixo do mínimo de 3:1 para controles (WCAG 1.4.11). */
+  --color-live:#c62828; --color-ok:#2e7d32;
+  --ratio:16/9;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5}
+body{margin:0;background:var(--color-background);color:var(--color-ink);font-family:var(--font-body);font-size:16px;line-height:1.6}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Cabeçalho */
-.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.7rem max(1rem,calc((100vw - 1400px)/2 + 1rem));background:var(--surface);border-bottom:1px solid var(--line)}
-.brand{font-family:var(--font-display);font-size:.78rem;letter-spacing:.18em;color:var(--muted)}
-h1,h2,h3{font-weight:900;line-height:1.15;color:var(--ink);margin:0}
-h1{font-size:1.5rem}
-h1 .ver{font-size:.8rem;font-weight:700;color:var(--muted);letter-spacing:.02em}
-h2{font-size:1.2rem;margin-bottom:.75rem}
+.top{padding:var(--space-md) max(var(--space-md),calc((100vw - 1252px)/2));border-bottom:1px solid var(--color-border);display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);flex-wrap:wrap}
+.brand{font-family:var(--font-display);font-size:.83rem;letter-spacing:.17em;color:var(--color-muted);margin-bottom:var(--space-xs)}
+h1,h2,h3{font-family:var(--font-heading);font-weight:900;line-height:1.1;color:var(--color-primary)}
+h1{font-size:2.2rem;margin:0 0 4px}
+h1 .ver{font-size:.9rem;font-weight:700;color:var(--color-muted)}
+h2{font-size:1.6rem;margin:0 0 var(--space-sm)}
+h3{font-weight:700;color:var(--color-muted)}
 
 /* Estrutura */
-main{max-width:1400px;margin:auto;padding:1rem;display:grid;grid-template-columns:minmax(340px,1fr) minmax(0,1.35fr);gap:1rem;align-items:start}
-.col{display:flex;flex-direction:column;gap:1rem;min-width:0}
-section{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem}
-.stage{position:sticky;top:.75rem;max-height:calc(100vh - 1.5rem);overflow:auto}
+main{max-width:1300px;margin:auto;padding:var(--space-md);display:grid;grid-template-columns:minmax(340px,1fr) minmax(0,1.35fr);gap:var(--space-md);align-items:start}
+.col{display:flex;flex-direction:column;gap:var(--space-md);min-width:0}
+section{background:var(--color-background);border:1px solid var(--color-border);border-radius:var(--radius);padding:var(--space-md)}
+.stage{position:sticky;top:var(--space-sm);max-height:calc(100vh - 2rem);overflow:auto}
 @media(max-width:980px){main{grid-template-columns:1fr}.stage{position:static;max-height:none;order:-1}}
+@media(max-width:760px){main{padding:var(--space-sm);gap:var(--space-sm)}.col{gap:var(--space-sm)}.top{padding:var(--space-sm)}section{padding:var(--space-sm)}h1{font-size:1.8rem}h2{font-size:1.35rem}}
 
 /* Controles */
-button,input,select,textarea{font:inherit;color:var(--ink);border-radius:6px;border:1px solid var(--field);background:#fff;min-width:0}
-input[type=text],select,textarea{width:100%;padding:.6rem .75rem}
-textarea{resize:vertical;min-height:130px;line-height:1.45}
-button{cursor:pointer;font-weight:700;min-height:44px;padding:.55rem .9rem;line-height:1.2;box-shadow:0 1px 3px #2539551a}
-button:hover{background:#eff0ea}
-button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
-button:disabled:hover{background:#fff}
-.primary{background:var(--accent);border-color:var(--accent-quiet)}
-.primary:hover{background:var(--accent-hover)}
-.primary:disabled:hover{background:var(--accent)}
-.dark{background:var(--navy);border-color:var(--navy);color:#fff}
-.dark:hover{background:var(--navy-hover)}
-.icon{min-width:44px;padding:.4rem .6rem}
-.link{min-height:0;border:0;box-shadow:none;background:none;padding:0 .2rem;color:var(--accent-quiet);text-decoration:underline}
-.link:hover{background:none;color:var(--ink)}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-input[type=checkbox],input[type=range]{accent-color:var(--navy)}
-input[type=checkbox]{width:18px;height:18px;vertical-align:-3px;margin:0 .35rem 0 0}
+button,input,select,textarea{font:inherit;border-radius:var(--radius);border:1px solid var(--color-border);padding:.65rem .8rem;color:var(--color-ink);background:var(--color-background);min-width:0}
+input[type=text],select,textarea{width:100%;border-color:var(--color-muted)}
+textarea{resize:vertical;min-height:110px;line-height:1.45}
+button{cursor:pointer;font-weight:700;min-height:44px;box-shadow:0 2px 5px #25395512;line-height:1.25}
+button:hover{background:var(--state-hover);border-color:var(--color-muted)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+button:disabled:hover{background:var(--color-background);border-color:var(--color-border)}
+.primary{background:var(--color-accent);color:var(--color-ink);border-color:var(--color-accent)}
+.primary:hover{background:var(--state-accent-hover);border-color:var(--color-accent-quiet)}
+.primary:disabled:hover{background:var(--color-accent);border-color:var(--color-accent)}
+.dark{background:var(--color-navy-petrol);color:#fff;border-color:var(--color-navy-petrol)}
+.dark:hover{background:var(--state-navy-hover);border-color:var(--color-navy-petrol)}
+.icon{min-width:44px;padding:var(--space-xs)}
+.quiet{box-shadow:none;color:var(--color-muted);font-weight:700}
+.link{min-height:0;border:0;box-shadow:none;background:none;padding:0 .2rem;color:var(--color-accent-quiet);text-decoration:underline}
+.link:hover{background:none;color:var(--color-ink)}
+:focus-visible{outline:2px solid var(--color-focus);outline-offset:3px}
+input[type=checkbox],input[type=range]{accent-color:var(--color-primary)}
+input[type=checkbox]{width:18px;height:18px;vertical-align:-3px;margin:0 .35rem 0 0;padding:0}
 input[type=color]{width:44px;height:36px;padding:2px;vertical-align:middle;cursor:pointer}
-input[type=file]{width:100%;max-width:100%;padding:.4rem;border-style:dashed}
+input[type=file]{width:100%;max-width:100%;border-style:dashed;border-color:var(--color-muted)}
 input[type=range]{flex:1;min-width:80px;border:0;padding:0}
-label{display:block;margin:.9rem 0 .3rem;font-size:.875rem;font-weight:700;color:var(--muted)}
-label.check{display:inline-flex;align-items:center;margin:0;font-weight:700;cursor:pointer}
-.row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}
-.row>input[type=text]{flex:1;width:auto}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 .75rem}
+label{display:block;margin:var(--space-sm) 0 .25rem;font-size:.875rem;font-weight:700;color:var(--color-muted)}
+label.check{display:inline-flex;align-items:center;margin:0;cursor:pointer}
+.row{display:flex;gap:var(--space-xs);align-items:center;flex-wrap:wrap;margin:var(--space-xs) 0}
+.row>input[type=text]{flex:1;width:auto;min-width:120px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--space-sm)}
 @media(max-width:520px){.grid2{grid-template-columns:1fr}}
-.inline-select{display:inline-flex;align-items:center;gap:.4rem;margin:0}
+.inline-select{display:inline-flex;align-items:center;gap:var(--space-xs);margin:0}
 .inline-select select{width:auto;padding:.45rem .6rem}
-output{min-width:3.5em;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
-kbd{font:700 .7rem/1 var(--font-body);border:1px solid currentColor;border-radius:4px;padding:2px 4px;opacity:.7;margin-left:.35rem}
-.muted,small{color:var(--muted)}
-.hint{font-size:.875rem;color:var(--muted)}
-.status{min-height:1.5em;font-size:.875rem;color:var(--muted);margin:.6rem 0 0}
-.warn{color:#8a5a00;font-weight:700}
-a{color:var(--accent-quiet)}
-details{margin-top:.6rem}summary{cursor:pointer;color:var(--muted);font-weight:700}
+output{min-width:3.5em;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--color-muted)}
+kbd{font:700 .7rem/1 var(--font-body);border:1px solid currentColor;border-radius:4px;padding:2px 4px;opacity:.75;margin-left:.35rem}
+.muted,small{color:var(--color-muted)}
+.hint{font-size:.875rem;line-height:1.6;color:var(--color-muted)}
+.status{min-height:22px;font-size:.875rem;color:var(--color-muted);margin:var(--space-xs) 0 0}
+.warn{color:var(--color-accent-quiet);font-weight:700}
+a{color:var(--color-accent-quiet)}a:hover{color:var(--color-ink)}
+details{margin-top:var(--space-sm)}summary{cursor:pointer;color:var(--color-muted);font-weight:700}
 
 /* Selo de conexão */
-.badge{display:inline-flex;align-items:center;gap:.45rem;font-size:.82rem;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:.35rem .75rem;color:var(--muted);background:#fff}
-.dot{width:9px;height:9px;border-radius:50%;background:#9ea092;flex:none}
-.conn.on{color:var(--ok);border-color:#a5d6a7}.conn.on .dot{background:var(--ok)}
-.conn.maybe{color:#8a5a00;border-color:#e6cf80}.conn.maybe .dot{background:var(--accent)}
+.badge{display:inline-flex;align-items:center;gap:.45rem;font-size:.8rem;font-weight:700;border:1px solid var(--color-border);border-radius:var(--radius);padding:5px 9px;color:var(--color-muted);background:var(--color-background)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--color-support);flex:none}
+.conn.on{color:var(--color-ink);background:var(--state-hover)}.conn.on .dot{background:var(--color-ok)}
+.conn.maybe{color:var(--color-accent-quiet);border-color:var(--color-accent)}.conn.maybe .dot{background:var(--color-accent)}
 
 /* Palco */
-.monitors{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.monitors{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)}
 @media(max-width:560px){.monitors{grid-template-columns:1fr}}
 .mon{margin:0;min-width:0}
-.mon figcaption{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:30px;margin-bottom:.35rem;font-size:.82rem}
-.tag{font-weight:900;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem;color:var(--muted);display:inline-flex;align-items:center;gap:.4rem}
-.live-tag{color:var(--live)}.live-tag .dot{background:var(--live);animation:pulse 1.6s infinite}
+.mon figcaption{display:flex;align-items:center;justify-content:space-between;gap:var(--space-xs);min-height:30px;margin-bottom:.35rem;font-size:.82rem}
+.tag{font-weight:900;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem;color:var(--color-muted);display:inline-flex;align-items:center;gap:.4rem}
+.live-tag{color:var(--color-live)}.live-tag .dot{background:var(--color-live);animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.live-tag .dot{animation:none}}
-.frame{width:100%;aspect-ratio:var(--ratio);border-radius:6px;border:3px solid var(--line)}
-.mon.live .frame{border-color:var(--live)}
-.chip{font-size:.75rem;font-weight:700;border-radius:999px;padding:.15rem .55rem;white-space:nowrap}
-.chip.ok{background:#e8f5e9;color:var(--ok)}
-.chip.pending{background:#fff4d6;color:#7a5400}
-.info{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
-.strip{display:flex;flex-wrap:wrap;gap:.35rem;margin:.75rem 0 0;max-height:96px;overflow:auto}
+.frame{width:100%;aspect-ratio:var(--ratio);border-radius:var(--radius);border:3px solid var(--color-border)}
+.mon.live .frame{border-color:var(--color-live)}
+.chip{font-size:.75rem;font-weight:700;border-radius:var(--radius);padding:.1rem .5rem;white-space:nowrap;border:1px solid currentColor}
+.chip.ok{color:var(--color-ok)}
+.chip.pending{color:var(--color-accent-quiet)}
+.info{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--color-muted)}
+.strip{display:flex;flex-wrap:wrap;gap:.35rem;margin:var(--space-sm) 0 0;max-height:96px;overflow:auto}
 .strip button{min-height:34px;min-width:40px;padding:.2rem .55rem;font-size:.82rem;box-shadow:none}
-.strip button[aria-current=true]{border:2px solid var(--navy);background:#e9edf3}
-.strip button.is-live{box-shadow:inset 0 -3px 0 var(--live)}
-.transport{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:.5rem;margin-top:.75rem}
+.strip button[aria-current=true]{border:2px solid var(--color-navy-petrol);background:var(--state-hover)}
+.strip button.is-live{box-shadow:inset 0 -3px 0 var(--color-live)}
+.transport{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:var(--space-xs);margin-top:var(--space-sm)}
 .transport button{min-height:52px}
 .big{font-size:1.1rem}
-.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.5rem}
-.modes button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
-.modes button[aria-pressed=true]:hover{background:var(--navy-hover)}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-xs);margin-top:var(--space-xs)}
+.modes button[aria-pressed=true]{background:var(--color-navy-petrol);color:#fff;border-color:var(--color-navy-petrol)}
+.modes button[aria-pressed=true]:hover{background:var(--state-navy-hover)}
 
 /* Lista */
-.queue{max-height:300px;overflow:auto;margin:0 -.25rem;padding:0 .25rem}
-.queueitem{display:flex;gap:.35rem;align-items:center;border-bottom:1px solid var(--line);padding:.4rem 0}
-.queueitem .title{flex:1;text-align:left;overflow-wrap:anywhere;box-shadow:none;display:flex;justify-content:space-between;gap:.5rem;align-items:center}
-.queueitem[aria-current=true] .title{border:2px solid var(--navy);background:#e9edf3}
+.queue{max-height:280px;overflow:auto}
+.queueitem{display:flex;gap:var(--space-xs);align-items:center;border-bottom:1px solid var(--color-border);padding:var(--space-xs) 0}
+.queueitem .title{flex:1;text-align:left;overflow-wrap:anywhere;box-shadow:none;display:flex;justify-content:space-between;gap:var(--space-xs);align-items:center}
+.queueitem[aria-current=true] .title{border:2px solid var(--color-navy-petrol);background:var(--state-hover)}
 .queueitem .icon{box-shadow:none;min-width:40px}
 
 /* Aparência */
-.range-row{display:flex;align-items:center;gap:.5rem}
-.swatches{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin:.75rem 0}
+.range-row{display:flex;align-items:center;gap:var(--space-xs)}
+.swatches{display:flex;gap:var(--space-sm);flex-wrap:wrap;align-items:center;margin:var(--space-sm) 0}
 
 /* Ajuda */
-.keys{border-collapse:collapse;width:100%;font-size:.875rem;margin-top:.5rem}
-.keys td{border-top:1px solid var(--line);padding:.35rem .25rem;vertical-align:top}
-.keys td:first-child{white-space:nowrap;padding-right:1rem}
+.keys{border-collapse:collapse;width:100%;font-size:.875rem;margin-top:var(--space-xs)}
+.keys td{border-top:1px solid var(--color-border);padding:.35rem .25rem;vertical-align:top}
+.keys td:first-child{white-space:nowrap;padding-right:var(--space-sm)}
 ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
 
 /* Aviso flutuante */
-.toast{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);max-width:min(92vw,640px);background:var(--navy);color:#fff;padding:.75rem 1rem;border-radius:var(--r);box-shadow:0 6px 24px #0004;font-weight:700;z-index:10;display:flex;gap:.75rem;align-items:center}
-.toast.error{background:#7a2e0e}
-.toast .link{color:#ffe28a}
+.toast{position:fixed;left:50%;bottom:var(--space-sm);transform:translateX(-50%);max-width:min(92vw,640px);background:var(--color-navy-petrol);color:#fff;padding:.75rem var(--space-sm);border-radius:var(--radius);box-shadow:0 6px 24px #0004;font-weight:700;z-index:10;display:flex;gap:.75rem;align-items:center}
+.toast.error{background:var(--color-accent-quiet)}
+.toast .link{color:#fff}
 .toast[hidden]{display:none}
 
 /* Área de medição (fora da tela) */
@@ -157,7 +170,7 @@ ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
 <header class="top">
   <div>
     <div class="brand">Brasil de Joelhos</div>
-    <h1>Projeção bíblica <span class="ver">v1.2</span></h1>
+    <h1>Projeção bíblica <span class="ver">v1.2.1</span></h1>
   </div>
   <div class="row" style="margin:0">
     <span class="badge conn" id="connection" role="status"><span class="dot" aria-hidden="true"></span><span id="connText">Telão fechado</span></span>
@@ -216,6 +229,7 @@ ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
         <button id="clearQueue" type="button">Limpar lista</button>
       </div>
       <p class="hint">A sessão (arquivo .json) leva a lista, a aparência e a imagem de descanso para outro computador.</p>
+      <button id="wipe" type="button" class="quiet">Encerrar e apagar dados deste computador</button>
     </section>
 
     <section aria-labelledby="h-look">
@@ -249,16 +263,17 @@ ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
 
     <section aria-labelledby="h-help">
       <h2 id="h-help">Como usar</h2>
+      <p class="hint"><b>Recebeu este arquivo pelo WhatsApp?</b> Salve-o (por exemplo, na Área de Trabalho), clique nele com o botão direito → <b>Abrir com</b> → <b>Google Chrome</b>. O Microsoft Edge também funciona.</p>
       <ol class="steps hint">
         <li>No Windows, aperte <b>Windows + P</b> e escolha <b>Estender</b>.</li>
         <li>Clique em <b>Abrir tela do projetor</b>. No Chrome ou no Edge com dois monitores, a janela vai sozinha para o projetor (na primeira vez, permita “gerenciar janelas”). Se não for, arraste-a ou use <b>Windows + Shift + seta</b>.</li>
         <li>Dê <b>duplo clique</b> na janela do telão (ou F11) para a tela cheia e volte ao painel.</li>
-        <li>Busque ou cole a leitura, confira em <b>Próximo</b> e clique em <b>Projetar</b>. Buscar ou editar nunca muda o telão sozinho.</li>
+        <li>Busque ou cole a leitura, confira em <b>Próximo</b> e clique em <b>Projetar</b>. Depois de projetar, “Próximo” já mostra a tela seguinte; no fim de uma leitura da lista, mostra a próxima leitura. Buscar ou editar nunca muda o telão sozinho.</li>
       </ol>
       <table class="keys" aria-label="Atalhos de teclado">
         <tr><td><kbd>Enter</kbd></td><td>Projetar o que está em “Próximo”</td></tr>
-        <tr><td><kbd>→</kbd> <kbd>↓</kbd> <kbd>PageDown</kbd> <kbd>Espaço</kbd></td><td>Avançar (passadores de slides funcionam)</td></tr>
-        <tr><td><kbd>←</kbd> <kbd>↑</kbd> <kbd>PageUp</kbd></td><td>Voltar</td></tr>
+        <tr><td><kbd>→</kbd> <kbd>↓</kbd> <kbd>PageDown</kbd> <kbd>Espaço</kbd></td><td>Avançar: projeta o que está em “Próximo” (passadores de slides funcionam)</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>↑</kbd> <kbd>PageUp</kbd></td><td>Voltar uma tela (passa para a leitura anterior da lista)</td></tr>
         <tr><td><kbd>B</kbd> ou <kbd>.</kbd></td><td>Liga/desliga a tela preta</td></tr>
         <tr><td><kbd>F2</kbd> · <kbd>F3</kbd> · <kbd>F4</kbd></td><td>Descanso · Tela preta · Voltar à leitura</td></tr>
       </table>
@@ -286,7 +301,7 @@ ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
       <div class="transport">
         <button id="prev" type="button" title="Voltar e projetar (←, PageUp)">← Anterior</button>
         <button id="send" type="button" class="primary big" title="Projetar o que está em Próximo (Enter)">Projetar ▶</button>
-        <button id="next" type="button" title="Avançar e projetar (→, PageDown)">Próximo →</button>
+        <button id="next" type="button" title="Projetar a próxima tela (→, PageDown)">Avançar →</button>
       </div>
       <div class="modes" role="group" aria-label="O que o telão mostra">
         <button id="restore" type="button" aria-pressed="false">Leitura<kbd>F4</kbd></button>
@@ -303,7 +318,7 @@ ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
 <script>
 'use strict';
 /* ==========================================================================
-   Projeção bíblica — Brasil de Joelhos · v1.2
+   Projeção bíblica — Brasil de Joelhos · v1.2.1
    Arquivo único e portátil. Seções: constantes · utilidades · referências e
    busca · texto e paginação · desenho · telão · palco · lista · aparência ·
    persistência · teclado · inicialização.
@@ -333,12 +348,20 @@ const S = {
   ratio: 16 / 9,
   projector: null,
   searchToken: 0,
-  removed: null,
+  searching: false,
+  readings: new Map(),  // telas das últimas leituras (para voltar entre leituras)
 };
 
 /* ---------- utilidades ---------- */
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+/* debounce com flush(): permite aplicar na hora uma edição pendente (ex.: antes de projetar). */
+const debounce = (fn, ms) => {
+  let t = null, args = [];
+  const d = (...a) => { args = a; clearTimeout(t); t = setTimeout(() => { t = null; fn(...args); }, ms); };
+  d.flush = () => { if (t !== null) { clearTimeout(t); t = null; fn(...args); } };
+  d.cancel = () => { clearTimeout(t); t = null; };
+  return d;
+};
 const isHex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 const str = v => (typeof v === 'string' ? v : '');
 
@@ -422,7 +445,7 @@ function parseQuery(input) {
   if (!parts.length) fetches.push({ch, path: `${ch}`, first: 1});
   for (const p of parts) {
     if (p.toCh === ch) {
-      fetches.push({ch, path: `${ch}/${p.from}${p.to !== p.from ? '-' + p.to : ''}`, first: p.from});
+      fetches.push({ch, path: `${ch}/${p.from}${p.to !== p.from ? '-' + p.to : ''}`, first: p.from, single: p.to === p.from});
     } else {
       fetches.push({ch, path: `${ch}`, first: 1, min: p.from});
       for (let c = ch + 1; c < p.toCh; c++) fetches.push({ch: c, path: `${c}`, first: 1});
@@ -458,9 +481,11 @@ async function fetchBible(path) {
   return data;
 }
 
-function extractVerses(result, first) {
-  const d = (result && result.data) || {};
-  const list = Array.isArray(d.verses) ? d.verses : [];
+/* Aceita {data:{verses:[...]}}, {data:[...]} e versículo único {data:{verse,text}} ou {data:{text}}. */
+function extractVerses(result, first, single) {
+  const raw = result && result.data;
+  const d = raw && typeof raw === 'object' ? raw : {};
+  const list = Array.isArray(raw) ? raw : (Array.isArray(d.verses) ? d.verses : []);
   const out = [];
   list.forEach((v, i) => {
     let n = i + first;
@@ -471,7 +496,10 @@ function extractVerses(result, first) {
     const t = typeof v === 'string' ? v : (v && typeof v.text === 'string' ? v.text : '');
     if (t.trim()) out.push({n, t: t.trim().replace(/\s+/g, ' ')});
   });
-  if (!out.length && typeof d.text === 'string' && d.text.trim()) out.push({n: null, t: d.text.trim()});
+  if (!out.length && typeof d.text === 'string' && d.text.trim()) {
+    const k = Number(d.verse ?? d.number);
+    out.push({n: Number.isFinite(k) && k > 0 ? k : (single ? first : null), t: d.text.trim().replace(/\s+/g, ' ')});
+  }
   return out;
 }
 
@@ -482,6 +510,7 @@ async function lookup(e) {
   try { q = parseQuery($('query').value); } catch (err) { status(err.message, true); return; }
   const ver = $('version').value;
   $('search').disabled = true;
+  S.searching = true;
   status('Buscando texto bíblico…');
   try {
     const lines = [];
@@ -490,7 +519,7 @@ async function lookup(e) {
       const data = await fetchBible(`${ver}/${q.slug}/${f.path}`);
       if (token !== S.searchToken) return;
       if (!credit && data.meta && typeof data.meta.copyright === 'string') credit = data.meta.copyright.trim();
-      let verses = extractVerses(data, f.first);
+      let verses = extractVerses(data, f.first, f.single);
       if (f.min) verses = verses.filter(v => v.n == null || v.n >= f.min);
       for (const v of verses) lines.push(v.n == null ? v.t : `${q.multiCh ? f.ch + ':' : ''}${v.n} ${v.t}`);
     }
@@ -501,8 +530,17 @@ async function lookup(e) {
   } catch (err) {
     if (token === S.searchToken) status(`Não foi possível buscar: ${err.message}. Você pode colar o texto manualmente.`, true);
   } finally {
-    if (token === S.searchToken) $('search').disabled = false;
+    if (token === S.searchToken) { $('search').disabled = false; S.searching = false; }
   }
+}
+
+/* Uma busca em andamento nunca pode sobrescrever o que o operador preparou depois. */
+function cancelSearch(msg) {
+  if (!S.searching) return;
+  S.searchToken++;
+  S.searching = false;
+  $('search').disabled = false;
+  status(msg || 'Busca cancelada.');
 }
 
 /* ---------- texto, referências por tela e paginação ---------- */
@@ -656,19 +694,27 @@ function rebuild({keepIndex = true, remapLive = false} = {}) {
   const base = $('reference').value.trim();
   const credit = $('credit').value.trim();
   const anchor = r.slides[r.index] && r.slides[r.index].segs[0];
+  const atEnd = r.slides.length > 0 && r.index >= r.slides.length;
   setMeasureSize();
   const pages = paginate(parseText($('verseText').value), base, credit, st, $('numbering').checked, $('splitMode').value);
-  r.slides = pages.map((segs, i) => ({rid: r.id, idx: i, ref: pages.length === 1 ? base : slideRef(base, segs), credit, segs}));
-  r.index = keepIndex ? clamp(findPage(pages, anchor), 0, Math.max(0, pages.length - 1)) : 0;
+  r.slides = pages.map((segs, i) => ({rid: r.id, idx: i, qi: r.queueIndex, base, ref: pages.length === 1 ? base : slideRef(base, segs), credit, segs}));
+  if (!keepIndex) r.index = 0;
+  else if (atEnd) r.index = pages.length;
+  else r.index = clamp(findPage(pages, anchor), 0, Math.max(0, pages.length - 1));
+  S.readings.set(r.id, r.slides);
+  while (S.readings.size > 12) S.readings.delete(S.readings.keys().next().value);
   if (remapLive) {
     const remap = sl => {
       if (!sl || sl.rid !== r.id) return sl;
       const i = findPage(pages, sl.segs[0]);
       return i >= 0 ? {...r.slides[i]} : sl;
     };
+    const liveBefore = S.live.kind === 'verse' ? S.live.slide : null;
     S.last = remap(S.last);
     if (S.live.kind === 'verse') S.live = {kind: 'verse', slide: remap(S.live.slide)};
     if (S.beforeBlack && S.beforeBlack.kind === 'verse') S.beforeBlack = {kind: 'verse', slide: remap(S.beforeBlack.slide)};
+    // "Próximo" continua sendo a tela depois da que está no ar.
+    if (liveBefore && liveBefore.rid === r.id && keepIndex) r.index = Math.min(S.live.slide.idx + 1, r.slides.length);
   }
   renderAll();
 }
@@ -708,7 +754,7 @@ function draw(root, view, st, animate) {
       const line = doc.createElement('div'); line.className = 'rest-rule';
       s.append(b, line);
     } else if (view.kind === 'empty') {
-      const p = doc.createElement('div'); p.className = 'placeholder'; p.textContent = 'Nada preparado';
+      const p = doc.createElement('div'); p.className = 'placeholder'; p.textContent = view.text || 'Nada preparado';
       s.append(p);
     }
   }
@@ -732,7 +778,7 @@ function renderAll() {
   const st = style();
   const r = S.reading;
   const staged = r.slides[r.index];
-  draw($('previewNext'), staged ? {kind: 'verse', slide: staged} : {kind: 'empty'}, st, false);
+  draw($('previewNext'), staged ? {kind: 'verse', slide: staged} : {kind: 'empty', text: r.slides.length ? 'Fim da leitura' : 'Nada preparado'}, st, false);
   draw($('previewLive'), S.live, st, false);
   const p = liveProjector();
   if (p) {
@@ -831,39 +877,81 @@ function applyRatio() {
   document.documentElement.style.setProperty('--ratio', String(S.ratio));
 }
 
-/* ---------- palco: projetar, navegar, modos ---------- */
+/* ---------- palco: projetar, navegar, modos ----------
+   "Próximo" mostra sempre o que entra no telão no próximo Avançar: a tela seguinte da leitura,
+   ou, no fim de uma leitura da lista, a primeira tela da leitura seguinte. */
 function project(slide) {
   if (!slide) return;
   S.live = {kind: 'verse', slide: {...slide}};
   S.last = S.live.slide;
-  S.liveQueue = S.reading.queueIndex;
+  S.liveQueue = Number.isInteger(slide.qi) ? slide.qi : -1;
+  const r = S.reading;
+  if (slide.rid === r.id) {
+    r.index = slide.idx + 1;
+    if (r.index >= r.slides.length) prepareAdjacent(+1);
+  }
   renderAll();
 }
 
+/* A leitura preparada ainda é exatamente o item da lista (sem edições não salvas)? */
+function draftMatchesQueue() {
+  const item = S.queue[S.reading.queueIndex];
+  return !!item && $('verseText').value.trim() === item.text.trim() &&
+    $('reference').value.trim() === item.ref.trim() && $('credit').value.trim() === item.credit.trim();
+}
+
+/* Prepara a leitura vizinha da lista (d = +1 próxima, -1 anterior). Não muda o telão. */
+function prepareAdjacent(d) {
+  const qi = S.reading.queueIndex;
+  if (qi < 0 || !draftMatchesQueue()) return false;
+  const next = S.queue[qi + d];
+  if (!next) return false;
+  setDraft({ref: next.ref, text: next.text, credit: next.credit, queueIndex: qi + d});
+  if (d > 0) toast(`Próxima da lista preparada: ${next.ref || 'leitura ' + (qi + 2)}.`, {ms: 3000});
+  return true;
+}
+
 function projectStaged() {
-  const sl = S.reading.slides[S.reading.index];
-  if (!sl) { toast('Prepare uma leitura primeiro: busque uma referência ou cole o texto.', {error: true}); return; }
+  onDraftEdit.flush();
+  const r = S.reading;
+  const sl = r.slides[r.index];
+  if (!sl) {
+    toast(r.slides.length ? 'Fim da leitura. Prepare a próxima ou use a lista.' : 'Prepare uma leitura primeiro: busque uma referência ou cole o texto.', {error: !r.slides.length, ms: 3500});
+    return;
+  }
   project(sl);
 }
 
-function isShowingStaged() {
-  const r = S.reading;
-  return S.live.kind === 'verse' && S.live.slide.rid === r.id && S.live.slide.idx === r.index;
-}
-
 function navigate(d) {
+  onDraftEdit.flush();
+  if (d > 0) { projectStaged(); return; }
   const r = S.reading;
-  if (!r.slides.length) return;
-  // Primeiro toque de "avançar" com o telão em outra coisa: mostra a tela preparada em vez de pular.
-  if (d > 0 && !isShowingStaged()) { projectStaged(); return; }
-  const i = clamp(r.index + d, 0, r.slides.length - 1);
-  if (i === r.index && isShowingStaged()) { toast(d > 0 ? 'Esta é a última tela da leitura.' : 'Esta é a primeira tela da leitura.', {ms: 2500}); return; }
-  r.index = i;
-  project(r.slides[i]);
+  const L = S.live.kind === 'verse' ? S.live.slide : S.last;
+  if (!L) return;
+  const slides = L.rid === r.id ? r.slides : S.readings.get(L.rid);
+  if (slides && L.idx > 0 && slides[L.idx - 1]) {
+    const prev = slides[L.idx - 1];
+    // Voltando para uma leitura anterior da lista: recoloca-a no editor para o Avançar continuar nela.
+    if (prev.rid !== r.id && Number.isInteger(prev.qi) && S.queue[prev.qi] && S.queue[prev.qi].ref.trim() === prev.base) {
+      const item = S.queue[prev.qi];
+      setDraft({ref: item.ref, text: item.text, credit: item.credit, queueIndex: prev.qi});
+      const again = S.reading.slides[Math.min(prev.idx, S.reading.slides.length - 1)];
+      if (again) { project(again); return; }
+    }
+    project(prev);
+    return;
+  }
+  // Primeira tela de um item da lista: volta para a última tela do item anterior.
+  if (L.rid === r.id && L.idx === 0 && prepareAdjacent(-1)) {
+    project(S.reading.slides[S.reading.slides.length - 1]);
+    return;
+  }
+  toast('Esta é a primeira tela.', {ms: 2500});
 }
 
 function stage(i) {
-  S.reading.index = clamp(i, 0, S.reading.slides.length - 1);
+  onDraftEdit.flush();
+  S.reading.index = clamp(i, 0, Math.max(0, S.reading.slides.length - 1));
   renderAll();
 }
 
@@ -904,19 +992,21 @@ function updateUI(staged) {
   const info = $('nextInfo');
   info.replaceChildren();
   if (staged) {
-    const onAir = S.live.kind === 'verse' && sameSlide(S.live.slide, staged);
-    const chip = document.createElement('span');
-    chip.className = 'chip ' + (onAir ? 'ok' : 'pending');
-    chip.textContent = onAir ? 'No telão' : 'Não projetado';
-    info.append(`${r.index + 1}/${r.slides.length} · `, chip);
+    info.append(`Tela ${r.index + 1}/${r.slides.length} · ${staged.ref || ''}`);
+    if (S.live.kind === 'verse' && sameSlide(S.live.slide, staged)) {
+      const chip = document.createElement('span');
+      chip.className = 'chip ok';
+      chip.textContent = 'Já no telão';
+      info.append(' ', chip);
+    }
     info.title = staged.ref;
   } else {
-    info.textContent = 'Nada preparado';
+    info.textContent = r.slides.length ? 'Fim da leitura' : 'Nada preparado';
     info.title = '';
   }
   $('send').disabled = !staged;
-  $('prev').disabled = !staged || r.index === 0;
-  $('next').disabled = !staged || (r.index === r.slides.length - 1 && isShowingStaged());
+  $('next').disabled = !staged;
+  $('prev').disabled = !S.last;
 
   const strip = $('strip');
   strip.replaceChildren();
@@ -991,7 +1081,10 @@ function renderQueue() {
       const chip = document.createElement('span'); chip.className = 'chip pending'; chip.textContent = 'Preparada'; b.append(chip);
     }
     b.title = 'Preparar (não muda o telão)';
-    b.onclick = () => setDraft({ref: item.ref, text: item.text, credit: item.credit, queueIndex: i});
+    b.onclick = () => {
+      cancelSearch('Busca cancelada: outra leitura foi preparada.');
+      setDraft({ref: item.ref, text: item.text, credit: item.credit, queueIndex: i});
+    };
     const mk = (txt, aria, fn, disabled) => {
       const x = document.createElement('button');
       x.type = 'button'; x.className = 'icon'; x.textContent = txt;
@@ -1185,6 +1278,7 @@ function exportSession() {
 }
 
 async function importSession() {
+  cancelSearch('Busca cancelada: uma sessão foi aberta.');
   const f = $('import').files[0];
   $('import').value = '';
   if (!f) return;
@@ -1236,7 +1330,9 @@ $('rest').onclick = () => setMode('rest');
 $('black').onclick = () => setMode('black');
 $('restore').onclick = () => setMode('verse');
 
-for (const id of ['verseText', 'reference', 'credit']) $(id).addEventListener('input', onDraftEdit);
+for (const id of ['verseText', 'reference', 'credit']) {
+  $(id).addEventListener('input', () => { cancelSearch('Busca cancelada: você editou a leitura.'); onDraftEdit(); });
+}
 $('query').addEventListener('input', debounce(saveSettings, 400));
 $('numbering').addEventListener('change', () => { rebuild({keepIndex: true, remapLive: true}); saveSettings(); });
 $('splitMode').addEventListener('change', () => { rebuild({keepIndex: true, remapLive: true}); saveSettings(); });
@@ -1246,6 +1342,7 @@ $('version').addEventListener('change', () => {
 });
 
 $('add').onclick = () => {
+  onDraftEdit.flush();
   const item = currentItem();
   if (!item) return;
   const r = S.reading;
@@ -1260,7 +1357,37 @@ $('add').onclick = () => {
   saveSettings();
   renderAll();
 };
-$('clearDraft').onclick = () => setDraft({ref: '', text: '', credit: '', queueIndex: -1});
+$('clearDraft').onclick = () => {
+  cancelSearch('Busca cancelada.');
+  onDraftEdit.cancel();
+  setDraft({ref: '', text: '', credit: '', queueIndex: -1});
+};
+
+/* Encerrar: apaga deste computador tudo o que o aplicativo guardou (e só isso). */
+$('wipe').onclick = () => {
+  if (!confirm('Encerrar e apagar deste computador a lista, o rascunho, a aparência e a imagem de descanso?\n\nSe quiser levar tudo para outro computador, cancele e use “Salvar sessão” antes.')) return;
+  cancelSearch();
+  onDraftEdit.cancel();
+  for (const k of [KEY, KEY_IMG, KEY_OLD]) { try { localStorage.removeItem(k); } catch { /* ok */ } }
+  try {
+    for (const k of Object.keys(sessionStorage)) if (k.startsWith('bible:') || k === KEY_OPEN || k === KEY_LIVE) sessionStorage.removeItem(k);
+  } catch { /* ok */ }
+  const p = liveProjector();
+  if (p) p.close();
+  S.projector = null;
+  Object.assign(S, {image: '', queue: [], live: {kind: 'rest'}, last: null, beforeBlack: null, liveQueue: -1, ratio: 16 / 9});
+  S.readings.clear();
+  S.reading = {id: S.reading.id + 1, slides: [], index: 0, queueIndex: -1};
+  for (const id of ['query', 'reference', 'verseText', 'credit', 'image']) $(id).value = '';
+  applyStyle(DEFAULT_STYLE);
+  $('numbering').checked = true;
+  $('splitMode').value = 'auto';
+  $('version').selectedIndex = 0;
+  applyRatio();
+  rebuild({keepIndex: false});
+  status('Pesquise uma referência ou cole o texto abaixo.');
+  toast('Dados apagados deste computador.');
+};
 $('clearQueue').onclick = () => {
   if (!S.queue.length || !confirm('Limpar todas as leituras guardadas?')) return;
   const backup = S.queue.slice(), prevReading = S.reading.queueIndex, prevLive = S.liveQueue;

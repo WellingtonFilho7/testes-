@@ -6,11 +6,33 @@ Controle de telão para leituras bíblicas. É um **arquivo HTML único**: abra
 | Pasta | Conteúdo |
 |---|---|
 | `dist/projecao-biblica-bdj.html` | **O arquivo para usar** (fontes embutidas, funciona sem internet exceto a busca) |
+| `dist/projecao-biblica-para-colar.html` | Mesmo código, leve, para anexar ou colar em chats (fontes vêm da internet) |
 | `src/index.html` | Código-fonte legível (é ele que se edita) |
 | `src/fonts/` | Lato e Cinzel (SIL Open Font License 1.1) |
 | `build.mjs` | Gera o `dist/` a partir do `src/`: `node projecao-biblica/build.mjs` |
 | `test/smoke.mjs` | Teste de ponta a ponta com a API simulada: `node projecao-biblica/test/smoke.mjs` |
 | `legacy/` | A versão 1.1 original, para comparação |
+
+## Como abrir no Windows (recebido pelo WhatsApp)
+1. No WhatsApp, baixe o documento e salve em um lugar fácil (por exemplo, a Área de Trabalho).
+2. Clique com o botão direito no arquivo → **Abrir com** → **Google Chrome**. O Microsoft Edge também funciona.
+3. Se o arquivo chegar com outro nome, como `projecao-biblica-bdj (1).html`, não tem problema: a lista e a
+   aparência salvas continuam valendo, porque ficam guardadas no navegador.
+4. Na primeira vez que clicar em “Abrir tela do projetor”, permita pop-ups, se o Chrome pedir.
+
+## Novidades da v1.2.1 (correções da revisão)
+- **Uma busca lenta não sobrescreve mais o que você preparou.** Ela é cancelada se você editar o texto, escolher
+  outra leitura da lista, limpar ou abrir uma sessão.
+- **Editar e projetar logo em seguida envia o texto novo** (a edição pendente é aplicada antes de projetar).
+- **Versículos individuais mantêm o número**, mesmo quando a API responde sem lista (`{data:{text}}`).
+- **“Próximo” mostra o que vem a seguir**: depois de projetar, já aparece a próxima tela. No fim de uma leitura da
+  lista, aparece a próxima leitura. **Avançar** (→/PageDown/passador) percorre a lista inteira, e **Anterior** volta,
+  inclusive para a leitura anterior.
+- **Botão “Encerrar e apagar dados deste computador”**: apaga a lista, o rascunho, a aparência, a imagem e o cache de buscas
+  (só os dados deste aplicativo) e fecha o telão.
+- **Tokens do guia de estilo restaurados** (nomes e valores da v1.1). Exceções documentadas no CSS: vermelho para “ao vivo”,
+  verde para “conectado” e borda dos campos em `--color-muted` (a borda original tem contraste 1,9:1, abaixo do mínimo de 3:1).
+- Teste automático ampliado: 51 verificações, incluindo cada problema da revisão.
 
 ## Novidades da v1.2
 

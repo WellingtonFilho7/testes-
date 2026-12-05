@@ -22,3 +22,8 @@ const out = src.replace('/*FONTS*/', () => css);
 mkdirSync(join(root, 'dist'), {recursive: true});
 writeFileSync(join(root, 'dist/projecao-biblica-bdj.html'), out);
 console.log(`dist/projecao-biblica-bdj.html — ${(out.length / 1024).toFixed(0)} KB`);
+
+// Versão leve para colar/anexar em chats: fontes do Google Fonts (precisa de internet para as fontes).
+const light = src.replace('/*FONTS*/', () => "@import url('https://fonts.googleapis.com/css2?family=Cinzel&family=Lato:wght@400;700;900&display=swap');");
+writeFileSync(join(root, 'dist/projecao-biblica-para-colar.html'), light);
+console.log(`dist/projecao-biblica-para-colar.html — ${(light.length / 1024).toFixed(0)} KB`);

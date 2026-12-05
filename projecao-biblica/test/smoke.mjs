@@ -86,10 +86,10 @@ ok(st.includes('código 502') && !st.includes('Unexpected'), `erro de resposta n
 // 5. Prévia × Ao vivo: buscar não altera o telão
 await search('Sl 119');
 ok(await page.evaluate(() => S.live.kind === 'rest'), 'busca não altera o que está no ar');
-ok((await page.textContent('#nextInfo')).includes('Não projetado'), 'indicador “Não projetado”');
+ok((await page.textContent('#nextInfo')).includes('Tela 1/'), 'Próximo mostra a tela 1 antes de projetar');
 await page.click('#send');
 ok(await page.evaluate(() => S.live.kind === 'verse' && S.live.slide.idx === 0), 'Projetar envia a tela 1');
-ok((await page.textContent('#nextInfo')).includes('No telão'), 'indicador “No telão”');
+ok(await page.evaluate(() => S.reading.index === 1) && (await page.textContent('#nextInfo')).includes('Tela 2/'), 'depois de projetar, Próximo já mostra a tela 2');
 
 // 6. Janela do telão + atalhos dentro dela
 const [proj] = await Promise.all([page.waitForEvent('popup'), page.click('#open')]);
@@ -174,9 +174,6 @@ await page.fill('#fg', '#2a3d5a');
 await page.$eval('#fg', e => e.dispatchEvent(new Event('input')));
 ok((await page.textContent('#contrast')).includes('Contraste baixo'), 'aviso de contraste baixo');
 
-ok(errors.length === 0, `sem erros de JavaScript ${errors.length ? errors.join(' | ') : ''}`);
-ok(external.length === 0, `nenhuma requisição externa além da API ${external.join(' ')}`);
-
 if (shots) {
   await page.fill('#fg', '#ffffff'); await page.$eval('#fg', e => e.dispatchEvent(new Event('input')));
   await page.evaluate(() => { S.image = ''; localStorage.removeItem('projecao-biblica-v2-img'); });
@@ -193,6 +190,63 @@ if (shots) {
   await page.waitForTimeout(200);
   await page.screenshot({path: join(shots, 'painel-celular.png'), fullPage: false});
 }
+
+
+// 14. v1.2.1 — correções da revisão
+{
+  // busca lenta não sobrescreve texto manual
+  await context.unroute('https://api.midvash.com/**');
+  await context.route('https://api.midvash.com/**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.includes('/lento/')) { await new Promise(r => setTimeout(r, 1200)); return route.fulfill({json: {data: {verses: [{verse: 1, text: 'TEXTO DA BUSCA'}]}}}); }
+    const n = Number(path.split('/').pop());
+    return route.fulfill({json: {data: {text: `Texto do versículo ${n}`}}}); // formato de versículo único, sem lista
+  });
+  await page.evaluate(() => { BOOKS.push(['Lento']); });
+  await page.fill('#query', 'Lento 1'); await page.click('#search'); await page.waitForTimeout(150);
+  await page.fill('#verseText', 'TEXTO MANUAL'); await page.waitForTimeout(1500);
+  ok((await page.inputValue('#verseText')) === 'TEXTO MANUAL', 'busca em andamento é cancelada ao editar (texto manual preservado)');
+  ok((await page.textContent('#status')).includes('cancelada'), 'aviso de busca cancelada');
+
+  // editar e projetar imediatamente
+  await page.fill('#verseText', 'VERSÃO A'); await page.waitForTimeout(400);
+  await page.fill('#verseText', 'VERSÃO B'); await page.click('#send');
+  ok(await page.evaluate(() => S.live.slide.segs[0].t === 'VERSÃO B'), 'editar e projetar na hora envia o texto novo');
+
+  // versículos individuais mantêm número
+  await page.evaluate(() => sessionStorage.clear());
+  await search('Sl 23:1,4');
+  ok((await page.inputValue('#verseText')) === '1 Texto do versículo 1\n4 Texto do versículo 4', 'versículos individuais mantêm a numeração');
+
+  // lista: avançar passa para a próxima leitura e voltar retorna
+  await page.evaluate(() => { S.queue = []; renderAll(); });
+  await page.fill('#reference', 'Leitura A'); await page.fill('#verseText', 'A um\n\nA dois');
+  await page.selectOption('#splitMode', 'verse'); await page.waitForTimeout(300); await page.click('#add');
+  await page.click('#clearDraft');
+  await page.fill('#reference', 'Leitura B'); await page.fill('#verseText', 'B um'); await page.waitForTimeout(300); await page.click('#add');
+  await page.click('.queueitem:nth-child(1) .title');
+  const seq = [];
+  await page.click('#send'); seq.push(await page.evaluate(() => S.live.slide.segs[0].t));
+  await page.click('#next'); seq.push(await page.evaluate(() => S.live.slide.segs[0].t));
+  ok((await page.textContent('#nextInfo')).includes('Leitura B'), 'no fim da leitura A, Próximo já mostra a leitura B');
+  await page.click('#next'); seq.push(await page.evaluate(() => S.live.slide.segs[0].t));
+  await page.click('#prev'); seq.push(await page.evaluate(() => S.live.slide.segs[0].t));
+  await page.click('#prev'); seq.push(await page.evaluate(() => S.live.slide.segs[0].t));
+  await page.click('#next'); seq.push(await page.evaluate(() => S.live.slide.segs[0].t));
+  ok(seq.join(' > ') === 'A um > A dois > B um > A dois > A um > A dois', `sequência pela lista: ${seq.join(' > ')}`);
+  await page.selectOption('#splitMode', 'auto');
+
+  // apagar dados
+  page.once('dialog', d => d.accept());
+  await page.click('#wipe');
+  await page.waitForTimeout(200);
+  const left = await page.evaluate(() => ['projecao-biblica-v2', 'projecao-biblica-v2-img'].map(k => localStorage.getItem(k)));
+  ok(left.every(v => v === null) && (await page.evaluate(() => S.queue.length)) === 0, 'Encerrar apaga lista, imagem e rascunho deste computador');
+}
+
+ok(errors.length === 0, `sem erros de JavaScript ${errors.length ? errors.join(' | ') : ''}`);
+ok(external.length === 0, `nenhuma requisição externa além da API ${external.join(' ')}`);
+
 
 await browser.close();
 console.log(failures ? `\n${failures} falha(s)` : '\nTudo certo.');

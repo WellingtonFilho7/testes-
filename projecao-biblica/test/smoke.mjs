@@ -1,0 +1,199 @@
+// Teste de fumaça com Playwright e a API Midvash simulada.
+// Uso: node projecao-biblica/test/smoke.mjs [pasta-para-capturas]
+import {createRequire} from 'node:module';
+import {dirname, join} from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
+
+const require = createRequire(import.meta.url);
+const {chromium} = require('playwright');
+const root = dirname(dirname(fileURLToPath(import.meta.url)));
+const FILE = pathToFileURL(join(root, 'dist/projecao-biblica-bdj.html')).href;
+const shots = process.argv[2];
+
+let failures = 0;
+const ok = (cond, msg) => { console.log(`${cond ? '✔' : '✘'} ${msg}`); if (!cond) failures++; };
+
+const LOREM = 'Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna.';
+const requests = [];
+async function mockApi(context) {
+  await context.route('https://api.midvash.com/**', route => {
+    const path = new URL(route.request().url()).pathname.replace('/v1/', '');
+    requests.push(path);
+    const [, slug, ch, range] = path.split('/');
+    if (slug === 'inexistente') return route.fulfill({status: 404, body: '{"error":{"message":"not found"}}'});
+    if (slug === 'html') return route.fulfill({status: 502, body: '<html>Bad gateway</html>'});
+    let a = 1, b = 30;
+    if (range) { const [x, y] = range.split('-').map(Number); a = x; b = y || x; }
+    const verses = [];
+    for (let n = a; n <= b; n++) verses.push({verse: n, text: `(${ch}:${n}) ${LOREM}`});
+    route.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({data: {verses}, meta: {copyright: 'Tradução de teste — licença livre'}})});
+  });
+}
+
+const browser = await chromium.launch();
+const context = await browser.newContext({viewport: {width: 1366, height: 768}});
+await mockApi(context);
+const external = [];
+context.on('request', r => { const u = r.url(); if (/^https?:/.test(u) && !u.includes('api.midvash.com')) external.push(u); });
+const page = await context.newPage();
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+await page.goto(FILE);
+await page.waitForTimeout(300);
+
+const search = async q => { await page.fill('#query', q); await page.click('#search'); await page.waitForFunction(() => !document.getElementById('search').disabled); };
+const slides = () => page.evaluate(() => S.reading.slides.map(s => s.ref));
+
+// 1. Busca simples e paginação automática
+await search('João 3:16-18');
+ok((await page.inputValue('#reference')) === 'João 3:16-18', 'referência exibida normalizada');
+ok((await page.inputValue('#credit')).includes('licença livre'), 'crédito vindo da API');
+ok(requests.includes('nva/joao/3/16-18'), 'mesmo formato de caminho da API da v1.1');
+
+// 2. Capítulo longo vira várias telas legíveis
+await search('Sl 119');
+let refs = await slides();
+ok(refs.length > 3, `Salmo 119 (30 vers. simulados) dividido em ${refs.length} telas`);
+ok(refs[0].startsWith('Salmos 119:1-'), `referência por tela: ${refs[0]}`);
+const fontPx = await page.$eval('#previewNext .verse', el => el.style.fontSize);
+ok(fontPx === '8cqh', `tamanho mantido em 8cqh (era 1,25cqh na v1.1) → ${fontPx}`);
+const fitsAll = await page.evaluate(() => {
+  const m = document.getElementById('measure');
+  return S.reading.slides.every(sl => { m.replaceChildren(buildSlide(document, sl, style(), true)); return contentFits(m.firstChild); });
+});
+ok(fitsAll, 'todas as telas cabem sem reduzir a fonte');
+
+// 3. Formatos novos de referência
+await search('Sl 23:1,4');
+ok(requests.includes('nva/salmos/23/1') && requests.includes('nva/salmos/23/4'), 'lista de versículos (Sl 23:1,4)');
+ok((await page.inputValue('#reference')) === 'Salmos 23:1, 4', 'referência da lista');
+await search('Jo 3:29-4:2');
+ok(requests.includes('nva/joao/3') && requests.includes('nva/joao/4/1-2'), 'intervalo entre capítulos');
+ok((await page.inputValue('#verseText')).split('\n').length === 4, 'Jo 3:29-4:2 traz só 3:29-30 e 4:1-2 (capítulo simulado tem 30 vers.)');
+await search('Fl 4:13');
+ok((await page.inputValue('#reference')) === 'Filipenses 4:13', 'abreviação Fl reconhecida');
+await search('Jo 3,16');
+ok((await page.inputValue('#reference')) === 'João 3:16', 'estilo católico Jo 3,16');
+
+// 4. Erros traduzidos
+await page.evaluate(() => { BOOKS.push(['Inexistente'], ['Html']); });
+await search('Inexistente 1');
+ok((await page.textContent('#status')).includes('não encontrada'), 'erro 404 em português');
+await search('Html 1');
+const st = await page.textContent('#status');
+ok(st.includes('código 502') && !st.includes('Unexpected'), `erro de resposta não-JSON amigável: “${st}”`);
+
+// 5. Prévia × Ao vivo: buscar não altera o telão
+await search('Sl 119');
+ok(await page.evaluate(() => S.live.kind === 'rest'), 'busca não altera o que está no ar');
+ok((await page.textContent('#nextInfo')).includes('Não projetado'), 'indicador “Não projetado”');
+await page.click('#send');
+ok(await page.evaluate(() => S.live.kind === 'verse' && S.live.slide.idx === 0), 'Projetar envia a tela 1');
+ok((await page.textContent('#nextInfo')).includes('No telão'), 'indicador “No telão”');
+
+// 6. Janela do telão + atalhos dentro dela
+const [proj] = await Promise.all([page.waitForEvent('popup'), page.click('#open')]);
+await proj.waitForTimeout(400);
+ok((await proj.$eval('#screen .ref', e => e.textContent)).startsWith('Salmos 119:1'), 'telão mostra a leitura');
+ok((await page.textContent('#connText')) === 'Telão conectado', 'selo “Telão conectado”');
+await proj.keyboard.press('PageDown');
+ok(await page.evaluate(() => S.live.slide.idx === 1), 'PageDown na janela do telão avança (passador)');
+await proj.keyboard.press('ArrowLeft');
+ok(await page.evaluate(() => S.live.slide.idx === 0), '← na janela do telão volta');
+await proj.keyboard.press('b');
+ok(await page.evaluate(() => S.live.kind === 'black'), 'B = tela preta');
+await proj.keyboard.press('b');
+ok(await page.evaluate(() => S.live.kind === 'verse'), 'B de novo volta à leitura');
+await proj.keyboard.press('F2');
+ok(await page.evaluate(() => S.live.kind === 'rest'), 'F2 na janela do telão = descanso');
+await proj.keyboard.press('F4');
+ok(await page.evaluate(() => S.live.kind === 'verse'), 'F4 volta à leitura');
+const fontFam = await proj.evaluate(() => document.fonts.check('16px Lato'));
+ok(fontFam, 'fonte Lato embutida disponível no telão');
+
+// 7. Teclas ignoradas enquanto digita
+await page.click('#verseText');
+await page.keyboard.press('ArrowDown');
+ok(await page.evaluate(() => S.live.slide.idx === 0), 'setas não navegam dentro do campo de texto');
+
+// 8. Mudar o tamanho com leitura no ar remapeia o que está no ar
+await page.evaluate(() => { const f = document.getElementById('font'); f.value = 11; f.dispatchEvent(new Event('input')); });
+await page.waitForTimeout(100);
+const after = await page.evaluate(() => ({n: S.reading.slides.length, live: S.live.slide.segs[0].n}));
+ok(after.live === 1, `ao aumentar a fonte o telão continua no vers. 1 (agora ${after.n} telas)`);
+
+// 9. Proporção 4:3 do projetor acompanha a prévia
+await proj.setViewportSize({width: 1024, height: 768});
+await page.waitForTimeout(400);
+const ratio = await page.evaluate(() => S.ratio);
+ok(Math.abs(ratio - 4 / 3) < 0.02, `proporção da prévia segue o telão (${ratio.toFixed(2)})`);
+
+// 10. Imagem grande: reduzida e salva sem derrubar a lista
+await page.click('#add');
+const big = await page.evaluate(async () => {
+  const c = document.createElement('canvas'); c.width = 4000; c.height = 3000;
+  const x = c.getContext('2d');
+  for (let i = 0; i < 4000; i += 7) { x.fillStyle = `hsl(${i % 360},70%,${30 + (i % 40)}%)`; x.fillRect(i, 0, 7, 3000); }
+  for (let j = 0; j < 3000; j += 5) { x.fillStyle = `rgba(${j % 255},0,0,.3)`; x.fillRect(0, j, 4000, 3); }
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  const out = await prepareImage(blob);
+  S.image = out; const saved = saveImage(); saveSettings(); renderAll();
+  return {in: blob.size, out: out.length, saved};
+});
+ok(big.out < 1.5e6, `imagem ${Math.round(big.in / 1024)} KB → ${Math.round(big.out / 1024)} KB após redução`);
+ok(big.saved, 'imagem reduzida cabe no armazenamento do navegador');
+const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('projecao-biblica-v2')).queue.length);
+ok(stored === 1, 'lista salva em chave separada da imagem');
+
+// 11. Remover com desfazer e reordenar
+await search('Sl 23');
+await page.click('#add');
+await page.click('.queueitem:nth-child(1) button[aria-label^="Descer"]');
+ok(await page.evaluate(() => S.queue[0].ref === 'Salmos 23'), 'reordenar com ↓');
+await page.click('.queueitem:nth-child(1) button[aria-label^="Remover"]');
+ok(await page.evaluate(() => S.queue.length === 1), 'remover item');
+await page.click('#toast .link');
+ok(await page.evaluate(() => S.queue.length === 2 && S.queue[0].ref === 'Salmos 23'), 'desfazer remoção');
+
+// 12. Rascunho sobrevive a recarregar; reconexão mantém o telão
+await page.evaluate(() => { projectStaged(); });
+const liveBefore = await proj.$eval('#screen .ref', e => e.textContent);
+await page.reload();
+await page.waitForTimeout(300);
+ok((await page.inputValue('#reference')) === 'Salmos 23', 'rascunho restaurado após recarregar');
+ok((await page.textContent('#connText')).includes('reconecte'), 'painel avisa que o telão pode estar aberto');
+const [proj2] = await Promise.all([page.waitForEvent('popup', {timeout: 3000}).catch(() => null), page.click('#open')]);
+await page.waitForTimeout(400);
+const target = proj.isClosed() ? proj2 : proj;
+const liveAfter = target ? await target.$eval('#screen .ref', e => e.textContent).catch(() => '(vazio)') : '(sem janela)';
+ok((await page.textContent('#connText')) === 'Telão conectado', 'painel reconectado ao telão');
+ok(liveAfter === liveBefore, `reconectar mantém o que estava no ar (“${liveAfter}”)`);
+
+// 13. Contraste
+await page.fill('#fg', '#2a3d5a');
+await page.$eval('#fg', e => e.dispatchEvent(new Event('input')));
+ok((await page.textContent('#contrast')).includes('Contraste baixo'), 'aviso de contraste baixo');
+
+ok(errors.length === 0, `sem erros de JavaScript ${errors.length ? errors.join(' | ') : ''}`);
+ok(external.length === 0, `nenhuma requisição externa além da API ${external.join(' ')}`);
+
+if (shots) {
+  await page.fill('#fg', '#ffffff'); await page.$eval('#fg', e => e.dispatchEvent(new Event('input')));
+  await page.evaluate(() => { S.image = ''; localStorage.removeItem('projecao-biblica-v2-img'); });
+  await search('Sl 119');
+  await page.evaluate(() => { const f = document.getElementById('font'); f.value = 8; f.dispatchEvent(new Event('input')); });
+  await page.waitForTimeout(100);
+  await page.evaluate(() => { projectStaged(); stage(1); });
+  await page.waitForTimeout(300);
+  await page.screenshot({path: join(shots, 'painel-1366x768.png')});
+  await (proj.isClosed() ? proj2 : proj).setViewportSize({width: 1024, height: 768});
+  await page.waitForTimeout(300);
+  await (proj.isClosed() ? proj2 : proj).screenshot({path: join(shots, 'telao-4x3.png')});
+  await page.setViewportSize({width: 420, height: 900});
+  await page.waitForTimeout(200);
+  await page.screenshot({path: join(shots, 'painel-celular.png'), fullPage: false});
+}
+
+await browser.close();
+console.log(failures ? `\n${failures} falha(s)` : '\nTudo certo.');
+process.exit(failures ? 1 : 0);

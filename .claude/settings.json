@@ -1,0 +1,20 @@
+{
+  "enabledPlugins": {
+    "mobbin@mobbin": true,
+    "frontend-design@anthropic-plugin-directory": true
+  },
+  "extraKnownMarketplaces": {
+    "mobbin": {
+      "source": {
+        "source": "github",
+        "repo": "mobbin/skills"
+      }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    }
+  }
+}

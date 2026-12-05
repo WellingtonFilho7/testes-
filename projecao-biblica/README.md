@@ -20,6 +20,12 @@ Controle de telão para leituras bíblicas. É um **arquivo HTML único**: abra
    aparência salvas continuam valendo, porque ficam guardadas no navegador.
 4. Na primeira vez que clicar em “Abrir tela do projetor”, permita pop-ups, se o Chrome pedir.
 
+## Visual novo (v1.3)
+Paleta própria, no lugar do guia de estilo anterior: **off-white** (`#f6f3ec`) de fundo, **preto** (`#161616`) para texto e
+botões escuros, **verde-oliva** (`#5a6427`) nos detalhes (rótulos, seleção, foco, telão conectado) e **terracota** (`#e07a3f`)
+como acento, reservado ao botão **Projetar** e aos números dos versículos no telão. O padrão do telão passou a ser fundo preto
+com texto off-white. Os contrastes de texto ficam acima de 4,5:1.
+
 ## Novidades da v1.3 — Bíblia offline, histórico, modo operador e fundo das leituras
 - **Bíblia offline.** Cada capítulo buscado fica salvo no navegador (IndexedDB) e volta a funcionar sem internet.
   Na seção *Bíblia offline* dá para baixar antes um livro, o NT, o AT ou a Bíblia inteira (1.189 capítulos), na tradução escolhida.

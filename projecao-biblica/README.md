@@ -48,9 +48,11 @@ O aplicativo não traz nenhum desses textos: quem importa é responsável pelos 
 - Teste: `node projecao-biblica/test/screens.mjs`.
 
 ## Visual novo (v1.3) — "console quente" com abas
-- **Paleta escura**, pensada para a sala com projetor: fundo `#141412`, cartões `#1d1d1a`, texto `#eeebe3`.
-  **Verde-oliva** (`#a4b05f`) marca seleção, aba ativa e a prévia **Próximo**; **terracota** (`#e07a3f`) fica só no botão
-  **Projetar**; **vermelho** (`#ee5d61`) é exclusivo do **Ao vivo**. Todos os textos passam de 4,5:1.
+- **Paleta escura neutra, com um papel para cada cor:** fundo grafite `#111214`, cartões `#18191c`, texto `#ececee`.
+  **Azul** (`#5b9bff`/`#7fb0ff`) é ação e seleção: botão Projetar, aba ativa, prévia Próximo, foco e links.
+  **Verde** (`#4cc38a`) é "no telão" e telão conectado. **Âmbar** (`#f2b759`) é atenção. **Vermelho** aparece só em erro de verdade
+  (avisos como "Prepare uma leitura primeiro" não são mais vermelhos). O selo "Ao vivo" virou **No telão**. Rótulos em letra normal, sem caixa-alta.
+- **Imagem de descanso** fica agora na aba **Kiosque**, junto do carrossel.
 - **Menos seções na tela.** A coluna da esquerda virou três abas: **Leitura** (busca, histórico, texto), **Lista**
   (com contador) e **Kiosque**. Setas ← → trocam de aba; a aba aberta é lembrada.
 - **Configurações** (botão ⚙ no topo) abre uma gaveta por cima da coluna da esquerda com Aparência, Bíblia offline,

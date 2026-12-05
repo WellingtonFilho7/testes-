@@ -27,3 +27,6 @@ console.log(`dist/projecao-biblica-bdj.html — ${(out.length / 1024).toFixed(0)
 const light = src.replace('/*FONTS*/', () => "@import url('https://fonts.googleapis.com/css2?family=Cinzel&family=Lato:wght@400;700;900&display=swap');");
 writeFileSync(join(root, 'dist/projecao-biblica-para-colar.html'), light);
 console.log(`dist/projecao-biblica-para-colar.html — ${(light.length / 1024).toFixed(0)} KB`);
+
+// Cópia como index.html, para publicar a pasta dist/ como site (Vercel).
+writeFileSync(join(root, 'dist/index.html'), out);

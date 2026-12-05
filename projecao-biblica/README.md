@@ -5,7 +5,7 @@ Controle de telão para leituras bíblicas. É um **arquivo HTML único**: abra
 
 | Pasta | Conteúdo |
 |---|---|
-| `dist/projecao-biblica-bdj.html` | **O arquivo para usar** (fontes embutidas, funciona sem internet exceto a busca) |
+| `dist/projecao-biblica-bdj.html` | **O arquivo para usar** (fontes embutidas; a busca funciona sem internet com a Bíblia offline) |
 | `dist/projecao-biblica-para-colar.html` | Mesmo código, leve, para anexar ou colar em chats (fontes vêm da internet) |
 | `src/index.html` | Código-fonte legível (é ele que se edita) |
 | `src/fonts/` | Lato e Cinzel (SIL Open Font License 1.1) |
@@ -20,6 +20,23 @@ Controle de telão para leituras bíblicas. É um **arquivo HTML único**: abra
    aparência salvas continuam valendo, porque ficam guardadas no navegador.
 4. Na primeira vez que clicar em “Abrir tela do projetor”, permita pop-ups, se o Chrome pedir.
 
+## Novidades da v1.3 — Bíblia offline, histórico, modo operador e fundo das leituras
+- **Bíblia offline.** Cada capítulo buscado fica salvo no navegador (IndexedDB) e volta a funcionar sem internet.
+  Na seção *Bíblia offline* dá para baixar antes um livro, o NT, o AT ou a Bíblia inteira (1.189 capítulos), na tradução escolhida.
+  Para o computador da igreja sem internet: **Exportar arquivo** em um computador com internet e **Importar arquivo** no outro.
+  Sem internet e sem o trecho salvo, o aviso diz isso claramente.
+  *Licença:* o texto vem da mesma fonte usada na busca (Midvash). Não embutimos nenhuma Bíblia no arquivo:
+  não encontramos uma fonte de texto completo com licença livre verificável acessível daqui. Use traduções de licença livre (NVA, Almeida Livre, BPM, Almeida 1911).
+- **Histórico de buscas:** as 8 últimas aparecem como botões abaixo da busca (um clique refaz a busca, na mesma tradução). Só entram buscas que deram certo.
+- **Modo operador** (botão no topo): esconde Aparência, Kiosque, Bíblia offline, Ajuda e os botões de sessão, e alarga o palco.
+  Busca, histórico, lista e controles continuam visíveis. Fica ligado após recarregar.
+- **Fundo das leituras:** imagem própria para as leituras, independente da imagem de descanso, com controle de **escurecimento** (padrão 55%)
+  e aviso abaixo de 45%.
+- **Sessão portátil:** “Salvar sessão” agora leva também o fundo das leituras, o escurecimento e o histórico.
+  “Encerrar e apagar dados” apaga também fundo, histórico e Bíblia offline.
+- Correção: depois de projetar a leitura inteira, editar o texto volta a deixar **Projetar** ativo (na primeira tela alterada).
+- Teste automático: 83 verificações.
+
 ## Novidades da v1.3 — Modo kiosque
 Carrossel de imagens em tela cheia, passando sem parar, separado das leituras (recepção, eventos, TV no saguão).
 - **Adicionar várias imagens de uma vez**, reordenar (↑↓), remover (com desfazer) ou remover todas.
@@ -33,7 +50,6 @@ Carrossel de imagens em tela cheia, passando sem parar, separado das leituras (r
 - **A tela não apaga:** o aplicativo pede ao sistema para manter a tela ligada durante o kiosque e enquanto o telão está aberto
   (quando o navegador permite).
 - As imagens do kiosque entram no **Salvar sessão** e são apagadas em **Encerrar e apagar dados**.
-- Teste automático: 63 verificações.
 
 ## Novidades da v1.2.1 (correções da revisão)
 - **Uma busca lenta não sobrescreve mais o que você preparou.** Ela é cancelada se você editar o texto, escolher

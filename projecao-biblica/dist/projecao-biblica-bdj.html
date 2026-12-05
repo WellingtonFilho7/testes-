@@ -162,6 +162,20 @@ ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
 .toast .link{color:#fff}
 .toast[hidden]{display:none}
 
+/* Histórico de buscas */
+.history{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:var(--space-xs)}
+.history button{min-height:34px;padding:.2rem .6rem;font-size:.82rem;box-shadow:none;font-weight:700}
+.history .link{font-size:.8rem}
+
+/* Bíblia offline */
+progress{width:100%;height:12px;accent-color:var(--color-primary)}
+
+/* Modo operador: esconde configurações e dá mais espaço ao palco */
+body.operator .op-hide{display:none!important}
+body.operator main{grid-template-columns:minmax(300px,1fr) minmax(0,2fr)}
+@media(max-width:980px){body.operator main{grid-template-columns:1fr}}
+#operatorBtn[aria-pressed=true]{background:var(--color-accent);border-color:var(--color-accent-quiet)}
+
 /* Modo kiosque */
 .thumbs{max-height:300px;overflow:auto;margin-top:var(--space-xs)}
 .thumb{display:flex;gap:var(--space-xs);align-items:center;border-bottom:1px solid var(--color-border);padding:.35rem 0}
@@ -183,6 +197,7 @@ ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
   </div>
   <div class="row" style="margin:0">
     <span class="badge conn" id="connection" role="status"><span class="dot" aria-hidden="true"></span><span id="connText">Telão fechado</span></span>
+    <button id="operatorBtn" type="button" aria-pressed="false" title="Esconde as configurações durante o culto e aumenta o palco">Modo operador</button>
     <button class="dark" id="open" type="button">Abrir tela do projetor</button>
   </div>
 </header>
@@ -206,7 +221,9 @@ ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
         </select>
       </form>
       <p id="status" class="status" role="status" aria-live="polite">Pesquise uma referência ou cole o texto abaixo.</p>
+      <div id="history" class="history" role="group" aria-label="Buscas recentes"></div>
 
+      <div class="op-hide">
       <div class="grid2">
         <div><label for="reference">Referência exibida</label><input type="text" id="reference" placeholder="João 3:16"></div>
         <div><label for="credit">Crédito da tradução</label><input type="text" id="credit" placeholder="Ex.: Almeida 1911 (domínio público)"></div>
@@ -226,22 +243,54 @@ ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
         <button id="add" type="button">+ Guardar na lista</button>
         <button id="clearDraft" type="button">Limpar</button>
       </div>
+      </div>
     </section>
 
     <section aria-labelledby="h-queue">
       <h2 id="h-queue">Lista de leituras</h2>
       <div class="queue" id="queue"></div>
+      <div class="op-hide">
       <div class="row">
         <button id="export" type="button">Salvar sessão</button>
         <button id="importBtn" type="button">Abrir sessão</button>
         <input type="file" id="import" accept=".json,application/json" hidden>
         <button id="clearQueue" type="button">Limpar lista</button>
       </div>
-      <p class="hint">A sessão (arquivo .json) leva a lista, a aparência e a imagem de descanso para outro computador.</p>
+      <p class="hint">A sessão (arquivo .json) leva a lista, a aparência, as imagens (descanso, fundo e kiosque) e o histórico para outro computador. A Bíblia offline tem arquivo próprio.</p>
       <button id="wipe" type="button" class="quiet">Encerrar e apagar dados deste computador</button>
+      </div>
     </section>
 
-    <section aria-labelledby="h-kiosk">
+    <section class="op-hide" aria-labelledby="h-offline">
+      <h2 id="h-offline">Bíblia offline</h2>
+      <p class="hint" style="margin-top:0">Todo capítulo que você busca fica salvo neste computador e passa a funcionar sem internet. Para deixar tudo pronto antes, baixe abaixo (usa a tradução escolhida em “Preparar leitura”).</p>
+      <p id="offlineInfo" class="hint"><b>Verificando…</b></p>
+      <label for="offlineScope">O que baixar</label>
+      <div class="row" style="margin-top:0">
+        <select id="offlineScope" style="width:auto;flex:1">
+          <option value="book">Um livro</option>
+          <option value="nt">Novo Testamento (260 capítulos)</option>
+          <option value="ot">Antigo Testamento (929 capítulos)</option>
+          <option value="all">Bíblia inteira (1.189 capítulos)</option>
+        </select>
+        <select id="offlineBook" style="width:auto;flex:1" aria-label="Livro a baixar"></select>
+      </div>
+      <div class="row">
+        <button id="offlineDownload" type="button" class="dark">Baixar para uso offline</button>
+        <button id="offlineCancel" type="button" hidden>Parar</button>
+      </div>
+      <progress id="offlineProgress" max="1" value="0" hidden></progress>
+      <p id="offlineStatus" class="hint" aria-live="polite"></p>
+      <p class="hint"><b>Computador sem internet?</b> Baixe em outro computador, clique em <b>Exportar arquivo</b>, leve o arquivo (pendrive ou WhatsApp) e use <b>Importar arquivo</b> no computador da igreja.</p>
+      <div class="row">
+        <button id="offlineExport" type="button">Exportar arquivo</button>
+        <button id="offlineImportBtn" type="button">Importar arquivo</button>
+        <input type="file" id="offlineImport" accept=".json,application/json" hidden>
+      </div>
+      <button id="offlineDelete" type="button" class="quiet">Apagar a Bíblia offline desta tradução</button>
+    </section>
+
+    <section class="op-hide" aria-labelledby="h-kiosk">
       <h2 id="h-kiosk">Modo kiosque</h2>
       <p class="hint" style="margin-top:0">Carrossel de imagens em tela cheia, passando sem parar, para recepção, eventos ou TV no saguão. Não usa as leituras.</p>
       <label for="kioskFiles">Adicionar imagens (pode escolher várias de uma vez)</label>
@@ -266,13 +315,21 @@ ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
       <p class="hint">Durante o kiosque, setas, Espaço, Enter e passador não projetam leituras (evita acidentes). Na tela cheia deste computador, saia com <kbd>Esc</kbd>. A tela é mantida ligada enquanto o kiosque roda.</p>
     </section>
 
-    <section aria-labelledby="h-look">
+    <section class="op-hide" aria-labelledby="h-look">
       <h2 id="h-look">Aparência</h2>
       <label for="image" style="margin-top:0">Imagem de descanso (JPG, PNG ou WebP)</label>
       <input id="image" type="file" accept="image/*">
       <div class="row">
         <button id="removeImage" type="button">Remover imagem</button>
         <label class="check"><input type="checkbox" id="cover">Preencher a tela (recorta bordas)</label>
+      </div>
+      <label for="bgImage">Imagem de fundo das leituras (opcional)</label>
+      <input id="bgImage" type="file" accept="image/*">
+      <div class="row"><button id="removeBgImage" type="button">Remover fundo das leituras</button></div>
+      <label for="bgDim">Escurecer a imagem de fundo</label>
+      <div class="range-row">
+        <input id="bgDim" type="range" min="0" max="85" step="5" value="55">
+        <output id="bgDimValue" for="bgDim">55%</output>
       </div>
       <label for="font">Tamanho do texto</label>
       <div class="range-row">
@@ -295,13 +352,14 @@ ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
       <button id="resetAppearance" type="button">Restaurar aparência padrão</button>
     </section>
 
-    <section aria-labelledby="h-help">
+    <section class="op-hide" aria-labelledby="h-help">
       <h2 id="h-help">Como usar</h2>
       <p class="hint"><b>Recebeu este arquivo pelo WhatsApp?</b> Salve-o (por exemplo, na Área de Trabalho), clique nele com o botão direito → <b>Abrir com</b> → <b>Google Chrome</b>. O Microsoft Edge também funciona.</p>
       <ol class="steps hint">
         <li>No Windows, aperte <b>Windows + P</b> e escolha <b>Estender</b>.</li>
         <li>Clique em <b>Abrir tela do projetor</b>. No Chrome ou no Edge com dois monitores, a janela vai sozinha para o projetor (na primeira vez, permita “gerenciar janelas”). Se não for, arraste-a ou use <b>Windows + Shift + seta</b>.</li>
         <li>Dê <b>duplo clique</b> na janela do telão (ou F11) para a tela cheia e volte ao painel.</li>
+        <li>Durante o culto, ligue o <b>Modo operador</b> (no topo): ele esconde as configurações e aumenta o palco. A busca, o histórico e a lista continuam à mão.</li>
         <li>Busque ou cole a leitura, confira em <b>Próximo</b> e clique em <b>Projetar</b>. Depois de projetar, “Próximo” já mostra a tela seguinte; no fim de uma leitura da lista, mostra a próxima leitura. Buscar ou editar nunca muda o telão sozinho.</li>
       </ol>
       <table class="keys" aria-label="Atalhos de teclado">
@@ -366,10 +424,14 @@ const KEY_IMG = 'projecao-biblica-v2-img';
 const KEY_OLD = 'projecao-biblica-v1';
 const KEY_OPEN = 'projecao-telao-aberto';
 const KEY_LIVE = 'projecao-no-ar';
+const KEY_BG = 'projecao-biblica-v2-fundo';
+/* Capítulos por livro, na mesma ordem de BOOKS (66 livros, 1.189 capítulos). */
+const CHAPTERS = [50, 40, 27, 36, 34, 24, 21, 4, 31, 24, 22, 25, 29, 36, 10, 13, 10, 42, 150, 31, 12, 8, 66, 52, 5, 48, 12, 14, 3, 9, 1, 4, 7, 3, 3, 3, 2, 14, 4,
+  28, 16, 24, 21, 28, 16, 16, 13, 6, 6, 4, 4, 5, 3, 6, 4, 3, 1, 13, 5, 5, 3, 5, 1, 1, 1, 22];
 const WIN_NAME = 'projecao_telao';
 const ACCENT = '#ccac28';
 const REST_BG = '#253955';
-const DEFAULT_STYLE = {font: 8, refSize: 3.9, bg: '#253955', fg: '#ffffff', left: false, cover: false};
+const DEFAULT_STYLE = {font: 8, refSize: 3.9, bg: '#253955', fg: '#ffffff', left: false, cover: false, dim: 55};
 const MEASURE_W = 1600;
 
 const S = {
@@ -386,6 +448,9 @@ const S = {
   searching: false,
   readings: new Map(),  // telas das últimas leituras (para voltar entre leituras)
   kiosk: {images: [], time: 8, shuffle: false, cover: true},  // imagens ficam no IndexedDB
+  bgImage: '',          // fundo das leituras (independente da imagem de descanso)
+  history: [],          // buscas recentes
+  operator: false,
 };
 
 /* ---------- utilidades ---------- */
@@ -478,14 +543,15 @@ function parseQuery(input) {
     if (!parts.length) throw new Error('Informe os versículos depois do capítulo.');
   }
   const fetches = [];
-  if (!parts.length) fetches.push({ch, path: `${ch}`, first: 1});
+  // Cada trecho guarda o caminho da API (usado se o capítulo inteiro não vier numerado) e o intervalo [from, to].
+  if (!parts.length) fetches.push({ch, path: `${ch}`, first: 1, from: 1, to: Infinity});
   for (const p of parts) {
     if (p.toCh === ch) {
-      fetches.push({ch, path: `${ch}/${p.from}${p.to !== p.from ? '-' + p.to : ''}`, first: p.from, single: p.to === p.from});
+      fetches.push({ch, path: `${ch}/${p.from}${p.to !== p.from ? '-' + p.to : ''}`, first: p.from, single: p.to === p.from, from: p.from, to: p.to});
     } else {
-      fetches.push({ch, path: `${ch}`, first: 1, min: p.from});
-      for (let c = ch + 1; c < p.toCh; c++) fetches.push({ch: c, path: `${c}`, first: 1});
-      fetches.push({ch: p.toCh, path: `${p.toCh}/1${p.to > 1 ? '-' + p.to : ''}`, first: 1});
+      fetches.push({ch, path: `${ch}`, first: 1, from: p.from, to: Infinity});
+      for (let c = ch + 1; c < p.toCh; c++) fetches.push({ch: c, path: `${c}`, first: 1, from: 1, to: Infinity});
+      fetches.push({ch: p.toCh, path: `${p.toCh}/1${p.to > 1 ? '-' + p.to : ''}`, first: 1, from: 1, to: p.to});
     }
   }
   const multiCh = new Set(fetches.map(f => f.ch)).size > 1;
@@ -495,15 +561,17 @@ function parseQuery(input) {
   return {name, slug, ch, fetches, multiCh, display};
 }
 
-async function fetchBible(path) {
+async function fetchBible(path, {sessionCache = true} = {}) {
   const cacheKey = 'bible:' + path;
-  try { const c = JSON.parse(sessionStorage.getItem(cacheKey)); if (c) return c; } catch { /* sem cache */ }
+  if (sessionCache) { try { const c = JSON.parse(sessionStorage.getItem(cacheKey)); if (c) return c; } catch { /* sem cache */ } }
   let res;
   try {
     res = await fetch(API + path, {signal: AbortSignal.timeout(12000)});
   } catch (e) {
-    if (e && (e.name === 'TimeoutError' || e.name === 'AbortError')) throw new Error('a fonte bíblica demorou demais para responder');
-    throw new Error(navigator.onLine ? 'não foi possível falar com a fonte bíblica (internet instável ou serviço fora do ar)' : 'sem conexão com a internet');
+    const err = new Error(e && (e.name === 'TimeoutError' || e.name === 'AbortError') ? 'a fonte bíblica demorou demais para responder'
+      : (navigator.onLine ? 'não foi possível falar com a fonte bíblica (internet instável ou serviço fora do ar)' : 'sem conexão com a internet'));
+    err.network = true;
+    throw err;
   }
   let data = null;
   try { data = JSON.parse(await res.text()); } catch { /* resposta não-JSON */ }
@@ -513,8 +581,31 @@ async function fetchBible(path) {
     throw new Error(`${apiMsg} (código ${res.status})`);
   }
   if (!data || typeof data !== 'object') throw new Error('a fonte bíblica enviou uma resposta inválida');
-  try { sessionStorage.setItem(cacheKey, JSON.stringify(data)); } catch { /* cache é opcional */ }
+  if (sessionCache) { try { sessionStorage.setItem(cacheKey, JSON.stringify(data)); } catch { /* cache é opcional */ } }
   return data;
+}
+
+/* Capítulo inteiro: primeiro da Bíblia offline (IndexedDB); senão, da internet, e já salva para uso offline.
+   Retorna {v: [[n, texto], ...], credit} ou null se a fonte não devolver versículos numerados. */
+async function getChapter(ver, slug, ch, {sessionCache = true} = {}) {
+  const key = `${ver}/${slug}/${ch}`;
+  try { const hit = await idb.bget(key); if (hit) return hit; } catch { /* IndexedDB indisponível */ }
+  const data = await fetchBible(key, {sessionCache});
+  const verses = extractVerses(data, 1, false);
+  if (!verses.length || verses.some(v => v.n == null)) return null;
+  const rec = {v: verses.map(x => [x.n, x.t]), credit: data.meta && typeof data.meta.copyright === 'string' ? data.meta.copyright.trim() : ''};
+  try { await idb.bset(key, rec); } catch { /* sem espaço: segue sem salvar */ }
+  scheduleOfflineInfo();
+  return rec;
+}
+
+async function versesFor(ver, slug, f) {
+  const rec = await getChapter(ver, slug, f.ch);
+  if (rec) return {verses: rec.v.filter(([n]) => n >= f.from && n <= f.to).map(([n, t]) => ({n, t})), credit: rec.credit};
+  const data = await fetchBible(`${ver}/${slug}/${f.path}`);
+  let verses = extractVerses(data, f.first, f.single);
+  if (f.from > 1 && f.to === Infinity) verses = verses.filter(v => v.n == null || v.n >= f.from);
+  return {verses, credit: data.meta && typeof data.meta.copyright === 'string' ? data.meta.copyright.trim() : ''};
 }
 
 /* Aceita {data:{verses:[...]}}, {data:[...]} e versículo único {data:{verse,text}} ou {data:{text}}. */
@@ -552,19 +643,21 @@ async function lookup(e) {
     const lines = [];
     let credit = '';
     for (const f of q.fetches) {
-      const data = await fetchBible(`${ver}/${q.slug}/${f.path}`);
+      const {verses, credit: c} = await versesFor(ver, q.slug, f);
       if (token !== S.searchToken) return;
-      if (!credit && data.meta && typeof data.meta.copyright === 'string') credit = data.meta.copyright.trim();
-      let verses = extractVerses(data, f.first, f.single);
-      if (f.min) verses = verses.filter(v => v.n == null || v.n >= f.min);
+      if (!credit && c) credit = c;
       for (const v of verses) lines.push(v.n == null ? v.t : `${q.multiCh ? f.ch + ':' : ''}${v.n} ${v.t}`);
     }
-    if (!lines.length) throw new Error('a resposta não trouxe texto bíblico');
+    if (!lines.length) throw new Error('esses versículos não existem nesta tradução (ou a resposta veio sem texto)');
     setDraft({ref: q.display, text: lines.join('\n'), credit: credit || $('version').selectedOptions[0].textContent, queueIndex: -1});
     const n = S.reading.slides.length;
     status(`Pronto: ${q.display} (${n} tela${n > 1 ? 's' : ''}). Confira em “Próximo” e clique em Projetar.`);
+    addHistory($('query').value.trim(), q.display, ver);
   } catch (err) {
-    if (token === S.searchToken) status(`Não foi possível buscar: ${err.message}. Você pode colar o texto manualmente.`, true);
+    if (token === S.searchToken) {
+      const hint = err.network ? ' Este trecho não está salvo na Bíblia offline desta tradução.' : '';
+      status(`Não foi possível buscar: ${err.message}.${hint} Você pode colar o texto manualmente.`, true);
+    }
   } finally {
     if (token === S.searchToken) { $('search').disabled = false; S.searching = false; }
   }
@@ -822,8 +915,12 @@ const idb = {
   open() {
     if (this.db) return Promise.resolve(this.db);
     return new Promise((res, rej) => {
-      const r = indexedDB.open('projecao-biblica', 1);
-      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      const r = indexedDB.open('projecao-biblica', 2);
+      r.onupgradeneeded = () => {
+        const db = r.result;
+        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+        if (!db.objectStoreNames.contains('bible')) db.createObjectStore('bible');
+      };
       r.onsuccess = () => { this.db = r.result; res(this.db); };
       r.onerror = () => rej(r.error);
     });
@@ -840,7 +937,171 @@ const idb = {
     const db = await this.open();
     return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); });
   },
+  // ---- Bíblia offline: chave "tradução/livro/capítulo" → {v: [[n, texto]], credit}
+  range(ver) { return IDBKeyRange.bound(ver + '/', ver + '/' + String.fromCharCode(0xffff)); },
+  async bget(k) {
+    const db = await this.open();
+    return new Promise((res, rej) => { const q = db.transaction('bible').objectStore('bible').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  },
+  async bset(k, v) {
+    const db = await this.open();
+    return new Promise((res, rej) => { const t = db.transaction('bible', 'readwrite'); t.objectStore('bible').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); });
+  },
+  async bputMany(entries) {
+    const db = await this.open();
+    return new Promise((res, rej) => { const t = db.transaction('bible', 'readwrite'); const st = t.objectStore('bible'); for (const [k, v] of entries) st.put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); });
+  },
+  async bcount(ver) {
+    const db = await this.open();
+    return new Promise((res, rej) => { const q = db.transaction('bible').objectStore('bible').count(this.range(ver)); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  },
+  async ball(ver) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const out = {};
+      const q = db.transaction('bible').objectStore('bible').openCursor(this.range(ver));
+      q.onsuccess = () => { const c = q.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); };
+      q.onerror = () => rej(q.error);
+    });
+  },
+  async bdelete(ver) {
+    const db = await this.open();
+    return new Promise((res, rej) => { const t = db.transaction('bible', 'readwrite'); t.objectStore('bible').delete(ver ? this.range(ver) : IDBKeyRange.lowerBound('')); t.oncomplete = () => res(); t.onerror = () => rej(t.error); });
+  },
 };
+
+/* ---------- Bíblia offline: baixar, exportar, importar ---------- */
+const slugOf = i => BOOKS[i][0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ /g, '-');
+const verName = () => $('version').selectedOptions[0].textContent;
+
+async function refreshOfflineInfo() {
+  const ver = $('version').value;
+  try {
+    const n = await idb.bcount(ver);
+    $('offlineInfo').replaceChildren();
+    const b = document.createElement('b');
+    b.textContent = n >= 1189 ? 'Bíblia inteira salva' : `${n.toLocaleString('pt-BR')} de 1.189 capítulos salvos`;
+    $('offlineInfo').append(b, ` para uso offline · ${verName()}`);
+    $('offlineExport').disabled = !n;
+    $('offlineDelete').disabled = !n;
+  } catch {
+    $('offlineInfo').textContent = 'Este navegador não permite guardar a Bíblia offline.';
+  }
+}
+const scheduleOfflineInfo = debounce(refreshOfflineInfo, 300);
+
+let offlineJob = null;
+async function downloadOffline() {
+  if (offlineJob) return;
+  const ver = $('version').value, scope = $('offlineScope').value;
+  const books = scope === 'all' ? BOOKS.map((_, i) => i) : scope === 'ot' ? BOOKS.slice(0, 39).map((_, i) => i)
+    : scope === 'nt' ? BOOKS.slice(39).map((_, i) => i + 39) : [Number($('offlineBook').value)];
+  const list = [];
+  for (const bi of books) for (let ch = 1; ch <= CHAPTERS[bi]; ch++) list.push([bi, ch]);
+  const job = offlineJob = {cancel: false};
+  const bar = $('offlineProgress');
+  bar.hidden = false; bar.max = list.length; bar.value = 0;
+  $('offlineDownload').disabled = true; $('offlineCancel').hidden = false;
+  let saved = 0, already = 0, failed = 0, stoppedBy = '';
+  for (let i = 0; i < list.length; i++) {
+    if (job.cancel) { stoppedBy = 'Download interrompido.'; break; }
+    const [bi, ch] = list[i];
+    const key = `${ver}/${slugOf(bi)}/${ch}`;
+    $('offlineStatus').textContent = `Baixando ${BOOKS[bi][0]} ${ch}… (${i + 1} de ${list.length})`;
+    try {
+      if (await idb.bget(key)) already++;
+      else {
+        const rec = await getChapter(ver, slugOf(bi), ch, {sessionCache: false});
+        if (rec) saved++; else failed++;
+        await new Promise(r => setTimeout(r, 120)); // não sobrecarregar a fonte bíblica
+      }
+    } catch (e) {
+      failed++;
+      if (e && e.network) { stoppedBy = `Parou: ${e.message}.`; break; }
+    }
+    bar.value = i + 1;
+  }
+  offlineJob = null;
+  $('offlineDownload').disabled = false; $('offlineCancel').hidden = true; bar.hidden = true;
+  $('offlineStatus').textContent = `${stoppedBy ? stoppedBy + ' ' : 'Pronto. '}${saved} capítulo(s) baixado(s), ${already} já estavam salvos${failed ? `, ${failed} com erro (tente de novo depois)` : ''}.`;
+  refreshOfflineInfo();
+}
+
+async function exportOffline() {
+  const ver = $('version').value;
+  const chapters = await idb.ball(ver);
+  const n = Object.keys(chapters).length;
+  if (!n) { toast('Nada salvo desta tradução ainda.', {error: true}); return; }
+  const blob = new Blob([JSON.stringify({app: 'projecao-biblica-biblia', v: 1, ver, name: verName(), chapters})], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `biblia-offline-${ver}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(`Arquivo exportado: ${n} capítulos (${(blob.size / 1048576).toFixed(1).replace('.', ',')} MB).`, {ms: 4000});
+}
+
+async function importOffline() {
+  const f = $('offlineImport').files[0];
+  $('offlineImport').value = '';
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || d.app !== 'projecao-biblica-biblia' || typeof d.ver !== 'string' || !d.chapters || typeof d.chapters !== 'object') throw new Error('formato');
+    const okRec = r => r && Array.isArray(r.v) && r.v.every(x => Array.isArray(x) && Number.isFinite(x[0]) && typeof x[1] === 'string');
+    const entries = Object.entries(d.chapters).filter(([k, r]) => k.startsWith(d.ver + '/') && okRec(r))
+      .map(([k, r]) => [k, {v: r.v.map(([n, t]) => [n, t]), credit: str(r.credit)}]);
+    if (!entries.length) throw new Error('vazio');
+    await idb.bputMany(entries);
+    if (Array.from($('version').options).some(o => o.value === d.ver)) { $('version').value = d.ver; saveSettings(); }
+    toast(`Bíblia offline importada: ${str(d.name) || d.ver}, ${entries.length} capítulos.`, {ms: 5000});
+    refreshOfflineInfo();
+  } catch {
+    toast('Arquivo inválido. Use um arquivo gerado em “Exportar arquivo”.', {error: true});
+  }
+}
+
+/* ---------- histórico de buscas ---------- */
+function addHistory(query, label, ver) {
+  if (!query) return;
+  S.history = [{query, label, ver}, ...S.history.filter(h => !(h.label === label && h.ver === ver))].slice(0, 20);
+  renderHistory();
+  saveSettings();
+}
+
+function renderHistory() {
+  const root = $('history');
+  root.replaceChildren();
+  S.history.slice(0, 8).forEach(h => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = h.label;
+    const vname = Array.from($('version').options).find(o => o.value === h.ver);
+    b.title = `Buscar de novo (${vname ? vname.textContent : h.ver})`;
+    b.onclick = () => {
+      $('query').value = h.query;
+      if (vname) $('version').value = h.ver;
+      $('searchForm').requestSubmit();
+    };
+    root.append(b);
+  });
+  if (S.history.length) {
+    const c = document.createElement('button');
+    c.type = 'button'; c.className = 'link'; c.textContent = 'limpar histórico';
+    c.onclick = () => { S.history = []; renderHistory(); saveSettings(); };
+    root.append(c);
+  }
+  root.hidden = !S.history.length;
+}
+
+/* ---------- modo operador ---------- */
+function setOperator(on) {
+  S.operator = !!on;
+  document.body.classList.toggle('operator', S.operator);
+  $('operatorBtn').setAttribute('aria-pressed', String(S.operator));
+  $('operatorBtn').textContent = S.operator ? 'Sair do modo operador' : 'Modo operador';
+  renderAll();
+}
 
 async function saveKioskImages() {
   try { await idb.set('kiosk', S.kiosk.images); }
@@ -959,6 +1220,7 @@ function style() {
   return {
     font: Number($('font').value), refSize: Number($('refSize').value),
     bg: $('bg').value, fg: $('fg').value, left: $('left').checked, cover: $('cover').checked,
+    dim: Number($('bgDim').value),
   };
 }
 
@@ -979,11 +1241,18 @@ function draw(root, view, st, animate) {
     return;
   }
   if (root._kiosk) { root._kiosk.stop(); root._kiosk = null; }
+  root.style.backgroundImage = '';
   root.style.background = view.kind === 'verse' ? st.bg : (view.kind === 'rest' && !S.image ? REST_BG : (view.kind === 'empty' ? '#1b2a40' : '#000'));
   root.style.color = view.kind === 'verse' ? st.fg : '#fff';
   root.style.setProperty('--vn', contrast(ACCENT, st.bg) >= 3 ? ACCENT : st.fg);
   let s;
   if (view.kind === 'verse') {
+    if (S.bgImage) {
+      const a = st.dim / 100;
+      root.style.backgroundImage = `linear-gradient(rgba(0,0,0,${a}),rgba(0,0,0,${a})),url("${S.bgImage}")`;
+      root.style.backgroundSize = 'cover';
+      root.style.backgroundPosition = 'center';
+    }
     s = buildSlide(doc, view.slide, st, $('numbering').checked);
   } else {
     s = doc.createElement('div');
@@ -1292,8 +1561,15 @@ function setDraft({ref, text, credit, queueIndex}) {
 }
 
 const onDraftEdit = debounce(() => {
-  S.reading.id++;
+  const r = S.reading, prev = r.slides, wasEnd = prev.length > 0 && r.index >= prev.length;
+  r.id++;
   rebuild({keepIndex: true});
+  // Leitura já toda projetada e o texto mudou: "Próximo" passa a ser a primeira tela alterada.
+  if (wasEnd) {
+    const key = sl => sl && JSON.stringify([sl.ref, sl.segs]);
+    const i = r.slides.findIndex((sl, j) => key(sl) !== key(prev[j]));
+    if (i >= 0) { r.index = i; renderAll(); }
+  }
   saveSettings();
 }, 200);
 
@@ -1387,6 +1663,15 @@ function updateAppearanceOutputs() {
   const c = contrast($('bg').value, $('fg').value);
   const el = $('contrast');
   const ratio = c.toFixed(1).replace('.', ',');
+  $('bgDimValue').textContent = $('bgDim').value + '%';
+  $('removeBgImage').disabled = !S.bgImage;
+  if (S.bgImage) {
+    const dimLow = Number($('bgDim').value) < 45;
+    el.textContent = dimLow ? '⚠ Com imagem de fundo, escureça pelo menos 45% para o texto não sumir no projetor.'
+      : 'Com imagem de fundo, confira a leitura na prévia: o contraste depende da foto.';
+    el.classList.toggle('warn', dimLow);
+    return;
+  }
   if (c < 4.5) {
     el.textContent = `⚠ Contraste baixo (${ratio}:1). No projetor o texto pode sumir. Prefira 7:1 ou mais.`;
     el.classList.add('warn');
@@ -1404,6 +1689,7 @@ function applyStyle(st) {
   if (isHex(st.fg)) $('fg').value = st.fg;
   if ('left' in st) $('left').checked = !!st.left;
   if ('cover' in st) $('cover').checked = !!st.cover;
+  if (Number.isFinite(Number(st.dim))) $('bgDim').value = clamp(Number(st.dim), 0, 85);
 }
 
 /* Reduz a imagem para o tamanho do telão (JPEG) — evita estourar o armazenamento do navegador. */
@@ -1443,6 +1729,8 @@ function settingsData() {
     splitMode: $('splitMode').value,
     ratio: S.ratio,
     kiosk: {time: S.kiosk.time, shuffle: S.kiosk.shuffle, cover: S.kiosk.cover},
+    history: S.history,
+    operator: S.operator,
     draft: {query: $('query').value, ref: $('reference').value, text: $('verseText').value, credit: $('credit').value, queueIndex: S.reading.queueIndex},
   };
 }
@@ -1455,6 +1743,14 @@ function saveSettings() {
   } catch {
     if (!storageWarned) toast('Não foi possível salvar no navegador (armazenamento cheio). Use “Salvar sessão” para guardar um arquivo.', {error: true, ms: 10000});
     storageWarned = true;
+  }
+}
+
+function saveBgImage() {
+  try {
+    if (S.bgImage) localStorage.setItem(KEY_BG, S.bgImage); else localStorage.removeItem(KEY_BG);
+  } catch {
+    toast('O fundo das leituras funciona agora, mas não coube no armazenamento do navegador. Use “Salvar sessão”.', {error: true, ms: 10000});
   }
 }
 
@@ -1479,6 +1775,10 @@ function applySettings(s) {
   if (typeof s.numbering === 'boolean') $('numbering').checked = s.numbering;
   if (s.splitMode === 'auto' || s.splitMode === 'verse') $('splitMode').value = s.splitMode;
   if (Number.isFinite(s.ratio)) S.ratio = clamp(s.ratio, 0.3, 4);
+  if (Array.isArray(s.history)) {
+    S.history = s.history.filter(h => h && typeof h.query === 'string' && typeof h.label === 'string' && typeof h.ver === 'string').slice(0, 20);
+  }
+  if (typeof s.operator === 'boolean') S.operator = s.operator;
   if (s.kiosk && typeof s.kiosk === 'object') {
     if (Number.isFinite(Number(s.kiosk.time))) S.kiosk.time = clamp(Math.round(Number(s.kiosk.time)), 3, 60);
     if (typeof s.kiosk.shuffle === 'boolean') S.kiosk.shuffle = s.kiosk.shuffle;
@@ -1508,6 +1808,7 @@ function loadStored() {
   if (s) {
     applySettings(s);
     try { const img = localStorage.getItem(KEY_IMG); if (img && img.startsWith('data:image/')) S.image = img; } catch { /* sem imagem */ }
+    try { const bg = localStorage.getItem(KEY_BG); if (bg && bg.startsWith('data:image/')) S.bgImage = bg; } catch { /* sem fundo */ }
     return;
   }
   // Migração da v1.1 (tudo numa chave só, imagem inclusa).
@@ -1522,7 +1823,7 @@ function loadStored() {
 }
 
 function exportSession() {
-  const data = {app: 'projecao-biblica', ...settingsData(), image: S.image};
+  const data = {app: 'projecao-biblica', ...settingsData(), image: S.image, bgImage: S.bgImage};
   data.kiosk = {...data.kiosk, images: S.kiosk.images.map(i => ({id: i.id, name: i.name, data: i.data}))};
   const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
   const a = document.createElement('a');
@@ -1547,6 +1848,13 @@ async function importSession() {
     rebuild({keepIndex: false});
     saveSettings();
     if (s.image) await adoptImage(s.image); else saveImage();
+    S.bgImage = '';
+    if (typeof s.bgImage === 'string' && s.bgImage.startsWith('data:image/')) {
+      try { S.bgImage = s.bgImage.length > 1.5e6 ? await prepareImage(s.bgImage) : s.bgImage; } catch { /* ignora */ }
+    }
+    saveBgImage();
+    renderHistory();
+    setOperator(S.operator);
     if (s.kiosk && Array.isArray(s.kiosk.images)) {
       const imgs = [];
       for (const x of s.kiosk.images.slice(0, 200)) {
@@ -1617,6 +1925,7 @@ $('numbering').addEventListener('change', () => { rebuild({keepIndex: true, rema
 $('splitMode').addEventListener('change', () => { rebuild({keepIndex: true, remapLive: true}); saveSettings(); });
 $('version').addEventListener('change', () => {
   saveSettings();
+  refreshOfflineInfo();
   if ($('query').value.trim() && $('verseText').value.trim()) status('Tradução alterada. Clique em Buscar para carregar o texto nesta tradução.');
 });
 
@@ -1644,10 +1953,14 @@ $('clearDraft').onclick = () => {
 
 /* Encerrar: apaga deste computador tudo o que o aplicativo guardou (e só isso). */
 $('wipe').onclick = () => {
-  if (!confirm('Encerrar e apagar deste computador a lista, o rascunho, a aparência, a imagem de descanso e as imagens do kiosque?\n\nSe quiser levar tudo para outro computador, cancele e use “Salvar sessão” antes.')) return;
+  if (!confirm('Encerrar e apagar deste computador a lista, o rascunho, a aparência, as imagens (descanso, fundo e kiosque), o histórico e a Bíblia offline?\n\nSe quiser levar tudo para outro computador, cancele e use “Salvar sessão” antes.')) return;
   cancelSearch();
   onDraftEdit.cancel();
-  for (const k of [KEY, KEY_IMG, KEY_OLD]) { try { localStorage.removeItem(k); } catch { /* ok */ } }
+  for (const k of [KEY, KEY_IMG, KEY_OLD, KEY_BG]) { try { localStorage.removeItem(k); } catch { /* ok */ } }
+  idb.bdelete().catch(() => {}).then(refreshOfflineInfo);
+  S.bgImage = ''; S.history = []; $('bgImage').value = '';
+  renderHistory();
+  setOperator(false);
   try {
     for (const k of Object.keys(sessionStorage)) if (k.startsWith('bible:') || k === KEY_OPEN || k === KEY_LIVE) sessionStorage.removeItem(k);
   } catch { /* ok */ }
@@ -1680,6 +1993,34 @@ $('clearQueue').onclick = () => {
     S.queue = backup; S.reading.queueIndex = prevReading; S.liveQueue = prevLive; saveSettings(); renderAll();
   }}});
 };
+$('operatorBtn').onclick = () => { setOperator(!S.operator); saveSettings(); };
+$('bgImage').onchange = async () => {
+  const f = $('bgImage').files[0];
+  if (!f) return;
+  try {
+    S.bgImage = await prepareImage(f);
+    saveBgImage();
+    rebuild({keepIndex: true, remapLive: true});
+    toast('Fundo das leituras configurado. Ajuste “Escurecer” se o texto ficar difícil de ler.', {ms: 4500});
+  } catch {
+    toast('Não foi possível ler esta imagem. Tente JPG, PNG ou WebP.', {error: true});
+  }
+};
+$('removeBgImage').onclick = () => { S.bgImage = ''; $('bgImage').value = ''; saveBgImage(); renderAll(); };
+$('bgDim').addEventListener('input', () => { renderAll(); saveSettings(); });
+$('offlineScope').addEventListener('change', () => { $('offlineBook').hidden = $('offlineScope').value !== 'book'; });
+$('offlineDownload').onclick = downloadOffline;
+$('offlineCancel').onclick = () => { if (offlineJob) offlineJob.cancel = true; };
+$('offlineExport').onclick = exportOffline;
+$('offlineImportBtn').onclick = () => $('offlineImport').click();
+$('offlineImport').onchange = importOffline;
+$('offlineDelete').onclick = async () => {
+  if (!confirm(`Apagar deste computador a Bíblia offline (${verName()})?`)) return;
+  await idb.bdelete($('version').value).catch(() => {});
+  refreshOfflineInfo();
+  toast('Bíblia offline desta tradução apagada.');
+};
+
 $('kioskFiles').onchange = async () => {
   const files = Array.from($('kioskFiles').files);
   $('kioskFiles').value = '';
@@ -1764,10 +2105,17 @@ function restoreLive() {
 }
 
 /* ---------- inicialização ---------- */
+BOOKS.forEach((b, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${b[0]} (${CHAPTERS[i]})`; $('offlineBook').append(o); });
+$('offlineBook').value = String(BOOKS.findIndex(b => b[0] === 'Salmos'));
 loadStored();
 restoreLive();
 applyRatio();
 renderKiosk();
+renderHistory();
+document.body.classList.toggle('operator', S.operator);
+$('operatorBtn').setAttribute('aria-pressed', String(S.operator));
+$('operatorBtn').textContent = S.operator ? 'Sair do modo operador' : 'Modo operador';
+refreshOfflineInfo();
 rebuild({keepIndex: false});
 loadKioskImages();
 if (document.fonts) {

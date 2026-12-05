@@ -48,7 +48,7 @@ const slides = () => page.evaluate(() => S.reading.slides.map(s => s.ref));
 await search('João 3:16-18');
 ok((await page.inputValue('#reference')) === 'João 3:16-18', 'referência exibida normalizada');
 ok((await page.inputValue('#credit')).includes('licença livre'), 'crédito vindo da API');
-ok(requests.includes('nva/joao/3/16-18'), 'mesmo formato de caminho da API da v1.1');
+ok(requests.includes('nva/joao/3'), 'busca o capítulo inteiro (mesmo formato de caminho da v1.1) e guarda para uso offline');
 
 // 2. Capítulo longo vira várias telas legíveis
 await search('Sl 119');
@@ -65,10 +65,10 @@ ok(fitsAll, 'todas as telas cabem sem reduzir a fonte');
 
 // 3. Formatos novos de referência
 await search('Sl 23:1,4');
-ok(requests.includes('nva/salmos/23/1') && requests.includes('nva/salmos/23/4'), 'lista de versículos (Sl 23:1,4)');
+ok(requests.includes('nva/salmos/23') && (await page.inputValue('#verseText')).startsWith('1 (23:1)'), 'lista de versículos (Sl 23:1,4)');
 ok((await page.inputValue('#reference')) === 'Salmos 23:1, 4', 'referência da lista');
 await search('Jo 3:29-4:2');
-ok(requests.includes('nva/joao/3') && requests.includes('nva/joao/4/1-2'), 'intervalo entre capítulos');
+ok(requests.filter(r => r === 'nva/joao/3').length === 1 && requests.includes('nva/joao/4'), 'intervalo entre capítulos (Jo 3 já estava salvo, não foi baixado de novo)');
 ok((await page.inputValue('#verseText')).split('\n').length === 4, 'Jo 3:29-4:2 traz só 3:29-30 e 4:1-2 (capítulo simulado tem 30 vers.)');
 await search('Fl 4:13');
 ok((await page.inputValue('#reference')) === 'Filipenses 4:13', 'abreviação Fl reconhecida');
@@ -232,6 +232,74 @@ if (shots) {
   ok(JSON.parse(exp).kiosk.images.length === 3, '“Salvar sessão” inclui as imagens do kiosque');
 }
 
+// 16. v1.3 — Bíblia offline, histórico, modo operador, fundo das leituras
+{
+  await page.waitForTimeout(400);
+  ok((await page.textContent('#offlineInfo')).includes('capítulos salvos'), `capítulos buscados ficam salvos: ${await page.textContent('#offlineInfo')}`);
+  // baixar um livro
+  await page.selectOption('#offlineScope', 'book');
+  await page.selectOption('#offlineBook', String(await page.evaluate(() => BOOKS.findIndex(b => b[0] === 'Rute'))));
+  await page.click('#offlineDownload');
+  await page.waitForFunction(() => !document.getElementById('offlineDownload').disabled, null, {timeout: 10000});
+  ok(await page.evaluate(async () => (await Promise.all([1, 2, 3, 4].map(c => idb.bget('nva/rute/' + c)))).every(Boolean)), 'baixar um livro (Rute, 4 capítulos) para uso offline');
+  // sem internet: busca vem do que está salvo
+  await context.unroute('https://api.midvash.com/**');
+  await context.route('https://api.midvash.com/**', r => r.abort('internetdisconnected'));
+  await page.evaluate(() => sessionStorage.clear());
+  await search('Rt 2:3-4');
+  ok((await page.inputValue('#verseText')) === `3 (2:3) ${LOREM}\n4 (2:4) ${LOREM}`, 'sem internet, a busca usa a Bíblia offline');
+  await search('Ap 22:21');
+  ok((await page.textContent('#status')).includes('não está salvo na Bíblia offline'), 'sem internet e sem o trecho salvo: aviso claro');
+  // exportar → apagar → importar
+  const bib = await page.evaluate(() => new Promise(res => { const o = URL.createObjectURL; URL.createObjectURL = b => { URL.createObjectURL = o; b.text().then(res); return 'blob:x'; }; exportOffline(); }));
+  const nExp = Object.keys(JSON.parse(bib).chapters).length;
+  page.once('dialog', d => d.accept());
+  await page.click('#offlineDelete'); await page.waitForTimeout(300);
+  ok(await page.evaluate(async () => (await idb.bcount('nva')) === 0), 'apagar a Bíblia offline da tradução');
+  await page.setInputFiles('#offlineImport', {name: 'biblia-offline-nva.json', mimeType: 'application/json', buffer: Buffer.from(bib)});
+  await page.waitForTimeout(500);
+  ok(await page.evaluate(async () => idb.bcount('nva')) === nExp && nExp >= 8, `exportar e importar arquivo da Bíblia offline (${nExp} capítulos)`);
+  await search('Rt 1:1');
+  ok((await page.inputValue('#verseText')).startsWith('1 (1:1)'), 'busca funciona com a Bíblia importada, sem internet');
+  await context.unroute('https://api.midvash.com/**');
+  await mockApi(context);
+
+  // histórico
+  const hist = await page.$$eval('#history button:not(.link)', b => b.map(x => x.textContent));
+  ok(hist[0] === 'Rute 1:1' && hist.includes('Rute 2:3-4'), `histórico de buscas: ${hist.slice(0, 4).join(', ')}`);
+  ok(!hist.includes('Apocalipse 22:21'), 'busca que falhou não entra no histórico');
+  await page.click('#history button:nth-child(2)');
+  await page.waitForFunction(() => !document.getElementById('search').disabled);
+  ok((await page.inputValue('#reference')) === 'Rute 2:3-4', 'clicar no histórico refaz a busca');
+
+  // modo operador
+  await page.click('#operatorBtn');
+  ok(await page.evaluate(() => document.getElementById('h-look').offsetParent === null && document.getElementById('h-kiosk').offsetParent === null), 'modo operador esconde Aparência e Kiosque');
+  ok(await page.evaluate(() => ['query', 'send', 'next', 'history'].every(id => document.getElementById(id).offsetParent !== null)), 'busca, histórico e controles continuam visíveis');
+  await page.reload(); await page.waitForTimeout(500);
+  ok(await page.evaluate(() => document.body.classList.contains('operator')), 'modo operador continua após recarregar');
+  await page.click('#operatorBtn');
+  ok(await page.evaluate(() => !document.body.classList.contains('operator')), 'sair do modo operador');
+
+  // fundo das leituras, independente da imagem de descanso
+  const png = await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 640; c.height = 360; const x = c.getContext('2d'); x.fillStyle = '#963'; x.fillRect(0, 0, 640, 360); return c.toDataURL('image/png').split(',')[1]; });
+  await page.setInputFiles('#bgImage', {name: 'fundo.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64')});
+  await page.waitForTimeout(500);
+  ok(await page.evaluate(() => S.bgImage.startsWith('data:image/') && !!localStorage.getItem('projecao-biblica-v2-fundo')), 'fundo das leituras salvo separado');
+  ok(await page.evaluate(() => S.bgImage !== S.image), 'fundo das leituras é independente da imagem de descanso');
+  const [tela] = await Promise.all([context.waitForEvent('page'), page.click('#open')]); // reconectar o telão depois de recarregar
+  await tela.waitForTimeout(400);
+  await page.fill('#verseText', 'Texto com fundo'); await page.waitForTimeout(400);
+  await page.click('#send'); await page.waitForTimeout(300);
+  const bgLive = await tela.evaluate(() => document.getElementById('screen').style.backgroundImage);
+  ok(bgLive.includes('url(') && bgLive.includes('rgba(0, 0, 0, 0.55)'), 'leitura no telão usa o fundo, escurecido 55%');
+  await page.click('#rest'); await page.waitForTimeout(200);
+  ok(await tela.evaluate(() => !document.getElementById('screen').style.backgroundImage.includes('rgba(0, 0, 0, 0.55)')), 'tela de descanso não usa o fundo das leituras');
+  await page.click('#restore');
+  const exp2 = JSON.parse(await page.evaluate(() => { let out; const o = URL.createObjectURL; URL.createObjectURL = b => { out = b; return 'blob:x'; }; exportSession(); URL.createObjectURL = o; return out.text(); }));
+  ok(exp2.bgImage && exp2.bgImage.startsWith('data:image/') && exp2.history.length >= 3 && exp2.style.dim === 55, '“Salvar sessão” inclui fundo, escurecimento e histórico');
+}
+
 // 14. v1.2.1 — correções da revisão
 {
   // busca lenta não sobrescreve texto manual
@@ -254,7 +322,7 @@ if (shots) {
   ok(await page.evaluate(() => S.live.slide.segs[0].t === 'VERSÃO B'), 'editar e projetar na hora envia o texto novo');
 
   // versículos individuais mantêm número
-  await page.evaluate(() => sessionStorage.clear());
+  await page.evaluate(async () => { sessionStorage.clear(); await idb.bdelete(); });
   await search('Sl 23:1,4');
   ok((await page.inputValue('#verseText')) === '1 Texto do versículo 1\n4 Texto do versículo 4', 'versículos individuais mantêm a numeração');
 
@@ -284,6 +352,7 @@ if (shots) {
   ok(left.every(v => v === null) && (await page.evaluate(() => S.queue.length)) === 0, 'Encerrar apaga lista, imagem e rascunho deste computador');
   await page.waitForTimeout(200);
   ok(await page.evaluate(async () => (await idb.get('kiosk')) === undefined && S.kiosk.images.length === 0), 'Encerrar apaga também as imagens do kiosque');
+  ok(await page.evaluate(async () => !localStorage.getItem('projecao-biblica-v2-fundo') && !S.bgImage && !S.history.length && (await idb.bcount('nva')) === 0), 'Encerrar apaga fundo, histórico e Bíblia offline');
 }
 
 ok(errors.length === 0, `sem erros de JavaScript ${errors.length ? errors.join(' | ') : ''}`);

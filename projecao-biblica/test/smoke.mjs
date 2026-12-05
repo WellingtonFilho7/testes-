@@ -300,6 +300,40 @@ if (shots) {
   ok(exp2.bgImage && exp2.bgImage.startsWith('data:image/') && exp2.history.length >= 3 && exp2.style.dim === 55, '“Salvar sessão” inclui fundo, escurecimento e histórico');
 }
 
+// 17. Importar tradução de arquivo (JSON de livros e XML Zefania)
+{
+  await context.unroute('https://api.midvash.com/**');
+  await context.route('https://api.midvash.com/**', r => r.abort('internetdisconnected'));
+  const books = Array.from({length: 66}, (_, i) => ({abbrev: 'b' + i, chapters: [['Primeiro versículo do livro ' + (i + 1) + '.', 'Segundo versículo.'], ['Capítulo dois, versículo um.']]}));
+  page.once('dialog', d => d.accept('Tradução Teste JSON'));
+  await page.setInputFiles('#bibleImport', {name: 'teste.json', mimeType: 'application/json', buffer: Buffer.from(String.fromCharCode(0xfeff) + JSON.stringify(books))});
+  await page.waitForFunction(() => /importados/.test(document.getElementById('bibleImportStatus').textContent));
+  ok(await page.evaluate(() => document.getElementById('version').value === 'u-traducaotestejson' && [...document.querySelectorAll('#version optgroup option')].length === 1), 'JSON importado vira tradução selecionável (grupo Importadas)');
+  await search('Jo 2:1');
+  ok((await page.inputValue('#verseText')) === '1 Capítulo dois, versículo um.' && (await page.inputValue('#credit')) === 'Tradução Teste JSON', 'busca na tradução importada, sem internet, com crédito');
+  await search('Jo 9:1');
+  ok((await page.textContent('#status')).includes('não está no arquivo'), 'capítulo ausente no arquivo: aviso claro');
+  const xml = `<?xml version="1.0" encoding="utf-8"?><XMLBIBLE biblename="Bíblia XML de Teste"><BIBLEBOOK bnumber="19"><CHAPTER cnumber="23"><VERS vnumber="1">O Senhor é o meu pastor<NOTE>nota</NOTE>.</VERS><VERS vnumber="2">Verso dois.</VERS></CHAPTER></BIBLEBOOK></XMLBIBLE>`;
+  page.once('dialog', d => { ok(d.defaultValue() === 'Bíblia XML de Teste', 'nome sugerido vem do arquivo XML'); d.accept(d.defaultValue()); });
+  await page.setInputFiles('#bibleImport', {name: 'x.xml', mimeType: 'text/xml', buffer: Buffer.from(xml)});
+  await page.waitForFunction(() => /Bíblia XML de Teste:/.test(document.getElementById('bibleImportStatus').textContent));
+  await search('Sl 23:1-2');
+  ok((await page.inputValue('#verseText')) === '1 O Senhor é o meu pastor.\n2 Verso dois.', 'XML Zefania importado (notas removidas)');
+  ok(await page.evaluate(() => document.getElementById('offlineDownload').disabled), 'tradução importada não oferece download');
+  await page.reload(); await page.waitForTimeout(500);
+  ok(await page.evaluate(() => document.getElementById('version').value === 'u-bibliaxmldeteste' && document.querySelectorAll('#version optgroup option').length === 2), 'traduções importadas continuam após recarregar');
+  // apagar uma tradução importada remove da lista
+  page.once('dialog', d => d.accept());
+  await page.click('#offlineDelete'); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => document.querySelectorAll('#version optgroup option').length === 1 && document.getElementById('version').value === 'nva'), 'apagar tradução importada tira ela da lista');
+  // arquivo inválido
+  await page.setInputFiles('#bibleImport', {name: 'ruim.json', mimeType: 'application/json', buffer: Buffer.from('{"oi":1}')});
+  await page.waitForTimeout(300);
+  ok((await page.textContent('#toast')).includes('Não consegui ler'), 'arquivo inválido: mensagem clara');
+  await context.unroute('https://api.midvash.com/**');
+  await mockApi(context);
+}
+
 // 14. v1.2.1 — correções da revisão
 {
   // busca lenta não sobrescreve texto manual
@@ -353,6 +387,7 @@ if (shots) {
   await page.waitForTimeout(200);
   ok(await page.evaluate(async () => (await idb.get('kiosk')) === undefined && S.kiosk.images.length === 0), 'Encerrar apaga também as imagens do kiosque');
   ok(await page.evaluate(async () => !localStorage.getItem('projecao-biblica-v2-fundo') && !S.bgImage && !S.history.length && (await idb.bcount('nva')) === 0), 'Encerrar apaga fundo, histórico e Bíblia offline');
+  ok(await page.evaluate(() => !localStorage.getItem('projecao-biblica-v2-traducoes') && !document.querySelector('#version optgroup')), 'Encerrar apaga as traduções importadas');
 }
 
 ok(errors.length === 0, `sem erros de JavaScript ${errors.length ? errors.join(' | ') : ''}`);

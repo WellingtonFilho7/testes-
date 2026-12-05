@@ -295,9 +295,16 @@ body.operator main{grid-template-columns:minmax(300px,1fr) minmax(0,2fr)}
       <div class="row">
         <button id="offlineExport" type="button">Exportar arquivo</button>
         <button id="offlineImportBtn" type="button">Importar arquivo</button>
-        <input type="file" id="offlineImport" accept=".json,application/json" hidden>
+        <input type="file" id="offlineImport" accept=".json,.xml,application/json,text/xml,application/xml" hidden>
       </div>
       <button id="offlineDelete" type="button" class="quiet">Apagar a Bíblia offline desta tradução</button>
+      <h3 style="margin:var(--space-md) 0 0">Outras traduções</h3>
+      <p class="hint" style="margin-top:.25rem">Tem a Bíblia em arquivo? Importe aqui: <b>JSON</b> com a lista de livros ou <b>XML Zefania</b> (o formato do OpenLP e do Quelea). Ela aparece em “Tradução”, no grupo <b>Importadas</b>, e a busca funciona sem internet. Respeite os direitos da editora: use só para leitura na sua reunião e não redistribua o arquivo.</p>
+      <div class="row">
+        <button id="bibleImportBtn" type="button" class="dark">Importar tradução (JSON ou XML)</button>
+        <input type="file" id="bibleImport" accept=".json,.xml,application/json,text/xml,application/xml" hidden>
+      </div>
+      <p id="bibleImportStatus" class="hint" aria-live="polite"></p>
     </section>
 
     <section class="op-hide" aria-labelledby="h-kiosk">
@@ -436,6 +443,7 @@ const KEY_OLD = 'projecao-biblica-v1';
 const KEY_OPEN = 'projecao-telao-aberto';
 const KEY_LIVE = 'projecao-no-ar';
 const KEY_BG = 'projecao-biblica-v2-fundo';
+const KEY_VERS = 'projecao-biblica-v2-traducoes';  // traduções importadas: [{id: 'u-...', name}]
 /* Capítulos por livro, na mesma ordem de BOOKS (66 livros, 1.189 capítulos). */
 const CHAPTERS = [50, 40, 27, 36, 34, 24, 21, 4, 31, 24, 22, 25, 29, 36, 10, 13, 10, 42, 150, 31, 12, 8, 66, 52, 5, 48, 12, 14, 3, 9, 1, 4, 7, 3, 3, 3, 2, 14, 4,
   28, 16, 24, 21, 28, 16, 16, 13, 6, 6, 4, 4, 5, 3, 6, 4, 3, 1, 13, 5, 5, 3, 5, 1, 1, 1, 22];
@@ -601,6 +609,7 @@ async function fetchBible(path, {sessionCache = true} = {}) {
 async function getChapter(ver, slug, ch, {sessionCache = true} = {}) {
   const key = `${ver}/${slug}/${ch}`;
   try { const hit = await idb.bget(key); if (hit) return hit; } catch { /* IndexedDB indisponível */ }
+  if (isCustom(ver)) throw new Error('esse capítulo não está no arquivo desta tradução importada');
   const data = await fetchBible(key, {sessionCache});
   const verses = extractVerses(data, 1, false);
   if (!verses.length || verses.some(v => v.n == null)) return null;
@@ -995,6 +1004,8 @@ async function refreshOfflineInfo() {
     $('offlineInfo').append(b, ` para uso offline · ${verName()}`);
     $('offlineExport').disabled = !n;
     $('offlineDelete').disabled = !n;
+    $('offlineDownload').disabled = isCustom(ver) || !!offlineJob;
+    $('offlineDownload').title = isCustom(ver) ? 'Tradução importada de arquivo: já está toda neste computador.' : '';
   } catch {
     $('offlineInfo').textContent = 'Este navegador não permite guardar a Bíblia offline.';
   }
@@ -1052,24 +1063,124 @@ async function exportOffline() {
   toast(`Arquivo exportado: ${n} capítulos (${(blob.size / 1048576).toFixed(1).replace('.', ',')} MB).`, {ms: 4000});
 }
 
-async function importOffline() {
-  const f = $('offlineImport').files[0];
-  $('offlineImport').value = '';
-  if (!f) return;
+/* ---------- traduções importadas (arquivos JSON / XML Zefania) ---------- */
+let customVersions = [];
+const isCustom = ver => ver.startsWith('u-');
+
+function loadCustomVersions() {
   try {
-    const d = JSON.parse(await f.text());
-    if (!d || d.app !== 'projecao-biblica-biblia' || typeof d.ver !== 'string' || !d.chapters || typeof d.chapters !== 'object') throw new Error('formato');
-    const okRec = r => r && Array.isArray(r.v) && r.v.every(x => Array.isArray(x) && Number.isFinite(x[0]) && typeof x[1] === 'string');
-    const entries = Object.entries(d.chapters).filter(([k, r]) => k.startsWith(d.ver + '/') && okRec(r))
-      .map(([k, r]) => [k, {v: r.v.map(([n, t]) => [n, t]), credit: str(r.credit)}]);
-    if (!entries.length) throw new Error('vazio');
-    await idb.bputMany(entries);
-    if (Array.from($('version').options).some(o => o.value === d.ver)) { $('version').value = d.ver; saveSettings(); }
-    toast(`Bíblia offline importada: ${str(d.name) || d.ver}, ${entries.length} capítulos.`, {ms: 5000});
-    refreshOfflineInfo();
-  } catch {
-    toast('Arquivo inválido. Use um arquivo gerado em “Exportar arquivo”.', {error: true});
+    const v = JSON.parse(localStorage.getItem(KEY_VERS));
+    if (Array.isArray(v)) customVersions = v.filter(x => x && typeof x.id === 'string' && isCustom(x.id) && typeof x.name === 'string');
+  } catch { /* nenhuma */ }
+  renderVersionOptions();
+}
+function saveCustomVersions() {
+  try {
+    if (customVersions.length) localStorage.setItem(KEY_VERS, JSON.stringify(customVersions)); else localStorage.removeItem(KEY_VERS);
+  } catch { /* opcional */ }
+  renderVersionOptions();
+}
+function renderVersionOptions() {
+  const sel = $('version'), cur = sel.value;
+  const old = sel.querySelector('optgroup');
+  if (old) old.remove();
+  if (customVersions.length) {
+    const g = document.createElement('optgroup');
+    g.label = 'Importadas (offline)';
+    for (const v of customVersions) { const o = document.createElement('option'); o.value = v.id; o.textContent = v.name; g.append(o); }
+    sel.append(g);
   }
+  if (Array.from(sel.options).some(o => o.value === cur)) sel.value = cur;
+}
+
+/* Lê os formatos comuns:
+   - JSON: [{abbrev|id, name?, chapters: [["v1", "v2", ...], ...]}, ...] (66 livros na ordem; ou identificados pelo nome)
+           também aceita {books: [...]} e versículos como {text}
+   - XML Zefania: <XMLBIBLE><BIBLEBOOK bnumber><CHAPTER cnumber><VERS vnumber>
+   - o arquivo exportado por este aplicativo (“Exportar arquivo”). */
+function parseBibleFile(text) {
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1); // BOM
+  const chapters = {};
+  const clean = t => t.replace(/\s+/g, ' ').trim();
+  const put = (bi, ch, verses) => { if (bi >= 0 && bi < 66 && ch >= 1 && verses.length) chapters[`${bi}/${ch}`] = verses; };
+  if (text.trimStart().startsWith('<')) {
+    const doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) throw new Error('xml');
+    for (const n of Array.from(doc.querySelectorAll('NOTE, note'))) n.remove();
+    const info = doc.querySelector('INFORMATION > title');
+    const name = doc.documentElement.getAttribute('biblename') || (info ? info.textContent : '');
+    for (const b of Array.from(doc.getElementsByTagName('BIBLEBOOK'))) {
+      const bi = Number(b.getAttribute('bnumber')) - 1;
+      for (const c of Array.from(b.getElementsByTagName('CHAPTER'))) {
+        const vs = Array.from(c.getElementsByTagName('VERS')).map(v => [Number(v.getAttribute('vnumber')), clean(v.textContent)]).filter(([n, t]) => n > 0 && t);
+        put(bi, Number(c.getAttribute('cnumber')), vs);
+      }
+    }
+    return {name: clean(name), chapters};
+  }
+  const d = JSON.parse(text);
+  if (d && d.app === 'projecao-biblica-biblia') return {own: d};
+  const books = Array.isArray(d) ? d : (d && Array.isArray(d.books) ? d.books : null);
+  if (!books) throw new Error('formato');
+  const name = !Array.isArray(d) ? str(d.name) || str(d.version) : '';
+  books.forEach((b, i) => {
+    if (!b || !Array.isArray(b.chapters)) return;
+    let bi = i;
+    if (books.length !== 66) { const hit = findBook(String(b.name || b.abbrev || b.id || '')); bi = hit ? BOOKS.indexOf(hit) : -1; }
+    b.chapters.forEach((c, ci) => {
+      if (!Array.isArray(c)) return;
+      put(bi, ci + 1, c.map((t, vi) => [vi + 1, clean(typeof t === 'string' ? t : (t && typeof t.text === 'string' ? t.text : ''))]).filter(([, t]) => t));
+    });
+  });
+  return {name: clean(name), chapters};
+}
+
+async function importOwn(d) {
+  if (typeof d.ver !== 'string' || !d.chapters || typeof d.chapters !== 'object') throw new Error('formato');
+  const okRec = r => r && Array.isArray(r.v) && r.v.every(x => Array.isArray(x) && Number.isFinite(x[0]) && typeof x[1] === 'string');
+  const entries = Object.entries(d.chapters).filter(([k, r]) => k.startsWith(d.ver + '/') && okRec(r))
+    .map(([k, r]) => [k, {v: r.v.map(([n, t]) => [n, t]), credit: str(r.credit)}]);
+  if (!entries.length) throw new Error('vazio');
+  await idb.bputMany(entries);
+  if (isCustom(d.ver) && !customVersions.some(v => v.id === d.ver)) {
+    customVersions.push({id: d.ver, name: str(d.name) || d.ver.slice(2)});
+    saveCustomVersions();
+  }
+  if (Array.from($('version').options).some(o => o.value === d.ver)) { $('version').value = d.ver; saveSettings(); }
+  toast(`Bíblia offline importada: ${str(d.name) || d.ver}, ${entries.length} capítulos.`, {ms: 5000});
+}
+
+async function importBibleFile(input) {
+  const f = input.files[0];
+  input.value = '';
+  if (!f) return;
+  const st = $('bibleImportStatus');
+  st.textContent = `Lendo ${f.name}…`;
+  try {
+    const r = parseBibleFile(await f.text());
+    if (r.own) { await importOwn(r.own); st.textContent = ''; refreshOfflineInfo(); return; }
+    const keys = Object.keys(r.chapters);
+    if (keys.length < 1) throw new Error('vazio');
+    const guess = r.name || f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+    const name = (prompt('Nome da tradução (aparece na lista e como crédito no telão):', guess) || '').trim().slice(0, 80);
+    if (!name) { st.textContent = 'Importação cancelada.'; return; }
+    const id = 'u-' + (fold(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'traducao');
+    const entries = keys.map(k => { const [bi, ch] = k.split('/').map(Number); return [`${id}/${slugOf(bi)}/${ch}`, {v: r.chapters[k], credit: name}]; });
+    await idb.bdelete(id);
+    await idb.bputMany(entries);
+    customVersions = [...customVersions.filter(v => v.id !== id), {id, name}];
+    saveCustomVersions();
+    $('version').value = id;
+    saveSettings();
+    renderHistory();
+    const books = new Set(keys.map(k => k.split('/')[0])).size;
+    st.textContent = `${name}: ${books} livros, ${keys.length.toLocaleString('pt-BR')} capítulos importados.`;
+    toast(`Tradução importada: ${name}. Já está selecionada em “Tradução”.`, {ms: 6000});
+  } catch (e) {
+    st.textContent = '';
+    toast('Não consegui ler este arquivo. Aceito JSON com a lista de livros (“chapters”), XML Zefania ou um arquivo de “Exportar arquivo”.', {error: true, ms: 10000});
+  }
+  refreshOfflineInfo();
 }
 
 /* ---------- histórico de buscas ---------- */
@@ -2006,6 +2117,7 @@ $('wipe').onclick = () => {
   for (const k of [KEY, KEY_IMG, KEY_OLD, KEY_BG]) { try { localStorage.removeItem(k); } catch { /* ok */ } }
   idb.bdelete().catch(() => {}).then(refreshOfflineInfo);
   S.bgImage = ''; S.history = []; $('bgImage').value = '';
+  customVersions = []; saveCustomVersions();
   renderHistory();
   setOperator(false);
   try {
@@ -2060,10 +2172,20 @@ $('offlineDownload').onclick = downloadOffline;
 $('offlineCancel').onclick = () => { if (offlineJob) offlineJob.cancel = true; };
 $('offlineExport').onclick = exportOffline;
 $('offlineImportBtn').onclick = () => $('offlineImport').click();
-$('offlineImport').onchange = importOffline;
+$('offlineImport').onchange = () => importBibleFile($('offlineImport'));
+$('bibleImportBtn').onclick = () => $('bibleImport').click();
+$('bibleImport').onchange = () => importBibleFile($('bibleImport'));
 $('offlineDelete').onclick = async () => {
   if (!confirm(`Apagar deste computador a Bíblia offline (${verName()})?`)) return;
-  await idb.bdelete($('version').value).catch(() => {});
+  const ver = $('version').value;
+  await idb.bdelete(ver).catch(() => {});
+  if (isCustom(ver)) {
+    customVersions = customVersions.filter(v => v.id !== ver);
+    saveCustomVersions();
+    $('version').selectedIndex = 0;
+    saveSettings();
+    renderHistory();
+  }
   refreshOfflineInfo();
   toast('Bíblia offline desta tradução apagada.');
 };
@@ -2154,6 +2276,7 @@ function restoreLive() {
 /* ---------- inicialização ---------- */
 BOOKS.forEach((b, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${b[0]} (${CHAPTERS[i]})`; $('offlineBook').append(o); });
 $('offlineBook').value = String(BOOKS.findIndex(b => b[0] === 'Salmos'));
+loadCustomVersions();
 loadStored();
 restoreLive();
 applyRatio();

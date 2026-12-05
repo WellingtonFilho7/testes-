@@ -20,6 +20,16 @@ Controle de telão para leituras bíblicas. É um **arquivo HTML único**: abra
    aparência salvas continuam valendo, porque ficam guardadas no navegador.
 4. Na primeira vez que clicar em “Abrir tela do projetor”, permita pop-ups, se o Chrome pedir.
 
+## Importar outras traduções (v1.3)
+Na seção *Bíblia offline → Outras traduções*, o botão **Importar tradução (JSON ou XML)** aceita:
+- **JSON com lista de livros**: `[{"abbrev": "gn", "chapters": [["v1", "v2", …], …]}, …]`. Usa os 66 livros na ordem ou identifica pelo nome.
+  Também aceita `{books: […]}` e versículos como `{text}`.
+- **XML Zefania** (`<XMLBIBLE><BIBLEBOOK bnumber><CHAPTER cnumber><VERS vnumber>`), o formato do OpenLP e do Quelea.
+- O arquivo gerado por **Exportar arquivo** (para levar a outro computador).
+
+A tradução aparece em “Tradução”, no grupo **Importadas**, e a busca funciona sem internet, com o nome como crédito no telão.
+O aplicativo não traz nenhum desses textos: quem importa é responsável pelos direitos da tradução.
+
 ## Segundo monitor (v1.3)
 - A permissão “gerenciar janelas” agora é pedida **antes** de abrir o telão. Antes, o aviso do Chrome ficava escondido atrás da
   janela nova e ela nunca ia para o projetor. Com a permissão, a janela já abre no segundo monitor, no tamanho dele.

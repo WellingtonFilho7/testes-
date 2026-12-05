@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f6f3ec">
+<meta name="theme-color" content="#141412">
 <meta name="description" content="Controle de projeção de leituras bíblicas para o telão — Brasil de Joelhos">
 <title>Projeção bíblica | Brasil de Joelhos</title>
 <!-- Fontes embutidas (Lato e Cinzel, SIL Open Font License 1.1): o arquivo funciona sem internet. -->
@@ -31,24 +31,25 @@
 
 <style>
 :root{
-  /* Paleta v1.3: off-white, preto, verde-oliva nos detalhes e um acento terracota (só para a ação principal). */
-  --color-page:#f6f3ec;        /* fundo da página (off-white) */
-  --color-background:#fcfbf7;  /* cartões e campos */
-  --color-border:#ddd9cb;      /* linhas decorativas */
-  --color-control:#8c8a7e;     /* borda de campos: 3,1:1 sobre o off-white */
-  --color-ink:#161616; --color-primary:#161616; --color-dark:#161616;
-  --color-muted:#5d5b52;       /* texto secundário: 6,4:1 */
-  --color-olive:#5a6427;       /* detalhes: rótulos, foco, seleção (5,8:1) */
-  --color-olive-soft:#e9e9d6;
-  --color-accent:#e07a3f;      /* acento: Projetar (texto preto, 6:1) */
-  --color-accent-deep:#b14a22; /* acento para texto/avisos sobre off-white (4,9:1) */
-  --color-support:#a8a493; --color-focus:#5a6427;
+  /* Paleta "console quente": escuro para a sala com projetor; oliva = seleção/próximo, terracota = Projetar. */
+  color-scheme:dark;
+  --color-page:#141412;        /* fundo da página */
+  --color-background:#1d1d1a;  /* cartões */
+  --color-raised:#262622;      /* campos e superfícies elevadas */
+  --color-border:#2e2e29;      /* linhas decorativas */
+  --color-control:#6e6c62;     /* borda de campos: 3,2:1 */
+  --color-ink:#eeebe3; --color-primary:#eeebe3; --color-dark:#eeebe3;
+  --color-muted:#a3a094;       /* texto secundário */
+  --color-olive:#a4b05f;       /* seleção, abas, "próximo" */
+  --color-olive-soft:#2b2e1f;
+  --color-accent:#e07a3f;      /* Projetar (texto escuro, 6,2:1) */
+  --color-accent-deep:#f0955f; /* terracota para texto, avisos e links */
+  --color-support:#6e6c62; --color-focus:#a4b05f;
   --font-display:'Cinzel','Lato',Georgia,serif; --font-heading:'Lato',system-ui,sans-serif; --font-body:'Lato',system-ui,sans-serif;
   --space-xs:.5rem; --space-sm:1rem; --space-md:1.5rem; --space-lg:2.5rem; --space-xl:4rem;
   --radius:12px; --radius-sm:8px;
-  --state-hover:#efeee2; --state-accent-hover:#e98c56; --state-dark-hover:#34362c;
-  /* Funcionais: vermelho = "ao vivo"; oliva = telão conectado */
-  --color-live:#c62828; --color-ok:#5a6427;
+  --state-hover:#2c2c27; --state-accent-hover:#ea8a52; --state-dark-hover:#d6d2c8;
+  --color-live:#ee5d61; --color-ok:#a4b05f;
   --ratio:16/9;
   --ease-out:cubic-bezier(.22,1,.36,1);
 }
@@ -57,7 +58,7 @@
 ::selection{background:var(--color-olive-soft);color:var(--color-ink)}
 html{scrollbar-color:var(--color-control) var(--color-page);accent-color:var(--color-olive)}
 input,textarea{caret-color:var(--color-olive)}
-.skip{position:absolute;left:var(--space-sm);top:-100px;z-index:20;background:var(--color-dark);color:var(--color-page);padding:.6rem 1rem;border-radius:var(--radius-sm);font-weight:700;text-decoration:none}
+.skip{position:absolute;left:var(--space-sm);top:-100px;z-index:40;background:var(--color-dark);color:var(--color-page);padding:.6rem 1rem;border-radius:var(--radius-sm);font-weight:700;text-decoration:none}
 .skip:focus{top:var(--space-sm)}
 .skip:hover{color:var(--color-page);background:var(--state-dark-hover)}
 .stage:focus{outline:none}
@@ -69,13 +70,12 @@ body{margin:0;background:var(--color-page);color:var(--color-ink);font-family:va
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Cabeçalho */
-.top{background:var(--color-background);padding:var(--space-md) max(var(--space-md),calc((100vw - 1252px)/2));border-bottom:1px solid var(--color-border);display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);flex-wrap:wrap}
-.brand{font-family:var(--font-display);font-size:.83rem;letter-spacing:.17em;color:var(--color-olive);display:flex;align-items:center;gap:.5rem;margin-bottom:var(--space-xs)}
+.top{background:var(--color-page);padding:var(--space-sm) max(var(--space-md),calc((100vw - 1252px)/2));border-bottom:1px solid var(--color-border);display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);flex-wrap:wrap}
+.brand{font-family:var(--font-display);font-size:.78rem;letter-spacing:.17em;color:var(--color-olive);display:flex;align-items:center;gap:.5rem;margin-bottom:2px}
 h1,h2,h3{font-family:var(--font-heading);font-weight:900;line-height:1.1;color:var(--color-primary)}
-h1{font-size:2.2rem;margin:0 0 4px;letter-spacing:-.015em}
+h1{font-size:1.5rem;margin:0 0 4px;letter-spacing:-.015em}
 h1 .ver{font-size:.78rem;font-weight:700;color:var(--color-olive);border:1px solid currentColor;border-radius:99px;padding:.1rem .5rem;vertical-align:middle;letter-spacing:0}
 h2{font-size:1.3rem;margin:0 0 var(--space-sm);letter-spacing:-.01em;display:flex;align-items:center;gap:.55rem}
-h2::before{content:"";width:4px;height:1.05em;border-radius:2px;background:var(--color-olive);flex:none}
 h3{font-weight:700;color:var(--color-olive)}
 
 /* Estrutura */
@@ -88,16 +88,17 @@ section{background:var(--color-background);border:1px solid var(--color-border);
 
 /* Controles */
 button,input,select,textarea{font:inherit;border-radius:var(--radius-sm);border:1px solid var(--color-border);padding:.65rem .8rem;color:var(--color-ink);background:var(--color-background);min-width:0}
-input[type=text],select,textarea{width:100%;border-color:var(--color-control);background:#fff}
+input[type=text],select,textarea{width:100%;border-color:var(--color-control);background:var(--color-raised)}
+option,optgroup{background:var(--color-raised);color:var(--color-ink)}
 input[type=text]:hover,select:hover,textarea:hover{border-color:var(--color-olive)}
 textarea{resize:vertical;min-height:110px;line-height:1.45}
 button{cursor:pointer;font-weight:700;min-height:44px;box-shadow:none;border-color:var(--color-control);line-height:1.25;transition:background-color .12s,border-color .12s}
 button:hover{background:var(--state-hover);border-color:var(--color-olive)}
 button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
 button:disabled:hover{background:var(--color-background);border-color:var(--color-control)}
-.primary{background:var(--color-accent);color:var(--color-ink);border-color:var(--color-accent);box-shadow:0 2px 0 var(--color-accent-deep)}
+.primary{background:var(--color-accent);color:var(--color-page);border-color:var(--color-accent);box-shadow:0 2px 0 #9a4a1f}
 .primary:hover{background:var(--state-accent-hover);border-color:var(--color-accent-deep)}
-.primary:active{transform:translateY(1px);box-shadow:0 1px 0 var(--color-accent-deep)}
+.primary:active{transform:translateY(1px);box-shadow:0 1px 0 #9a4a1f}
 .primary:disabled:hover{background:var(--color-accent);border-color:var(--color-accent)}
 .dark{background:var(--color-dark);color:var(--color-page);border-color:var(--color-dark)}
 .dark:hover{background:var(--state-dark-hover);border-color:var(--color-dark)}
@@ -109,7 +110,8 @@ button:disabled:hover{background:var(--color-background);border-color:var(--colo
 input[type=checkbox],input[type=range]{accent-color:var(--color-olive)}
 input[type=checkbox]{width:18px;height:18px;vertical-align:-3px;margin:0 .35rem 0 0;padding:0}
 input[type=color]{width:44px;height:36px;padding:2px;vertical-align:middle;cursor:pointer}
-input[type=file]{width:100%;max-width:100%;border-style:dashed;border-color:var(--color-control);background:#fff}
+input[type=file]{width:100%;max-width:100%;border-style:dashed;border-color:var(--color-control);background:var(--color-raised)}
+input[type=file]::file-selector-button{font:inherit;font-weight:700;color:var(--color-ink);background:var(--color-background);border:1px solid var(--color-control);border-radius:6px;padding:.3rem .75rem;margin-right:.75rem;cursor:pointer}
 input[type=range]{flex:1;min-width:80px;border:0;padding:0}
 label{display:block;margin:var(--space-sm) 0 .3rem;font-size:.78rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--color-olive)}
 label.check{text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:700;color:var(--color-ink)}
@@ -144,7 +146,7 @@ details{margin-top:var(--space-sm)}summary{cursor:pointer;color:var(--color-oliv
 .live-tag{color:var(--color-live)}.live-tag .dot{background:var(--color-live);animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.live-tag .dot{animation:none}}
-.frame{width:100%;aspect-ratio:var(--ratio);border-radius:var(--radius-sm);border:3px solid var(--color-border);box-shadow:0 6px 18px #16161614}
+.frame{width:100%;aspect-ratio:var(--ratio);border-radius:var(--radius-sm);border:3px solid var(--color-olive);background:#000}
 .mon.live .frame{border-color:var(--color-live)}
 .chip{font-size:.75rem;font-weight:700;border-radius:var(--radius);padding:.1rem .5rem;white-space:nowrap;border:1px solid currentColor}
 .chip.ok{color:var(--color-ok)}
@@ -179,9 +181,10 @@ details{margin-top:var(--space-sm)}summary{cursor:pointer;color:var(--color-oliv
 ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
 
 /* Aviso flutuante */
-.toast{position:fixed;left:50%;bottom:var(--space-sm);transform:translateX(-50%);max-width:min(92vw,640px);background:var(--color-dark);color:var(--color-page);padding:.75rem var(--space-sm);border-radius:var(--radius);box-shadow:0 6px 24px #0004;font-weight:700;z-index:10;display:flex;gap:.75rem;align-items:center}
-.toast.error{background:var(--color-accent-deep)}
-.toast .link{color:#fff}
+.toast{position:fixed;left:50%;bottom:var(--space-sm);transform:translateX(-50%);max-width:min(92vw,640px);background:var(--color-raised);color:var(--color-ink);border:1px solid var(--color-control);padding:.75rem var(--space-sm);border-radius:var(--radius);box-shadow:0 6px 24px #0004;font-weight:700;z-index:10;display:flex;gap:.75rem;align-items:center}
+.toast.error{background:var(--color-live);border-color:var(--color-live);color:var(--color-page)}
+.toast .link{color:var(--color-accent-deep)}
+.toast.error .link{color:var(--color-page)}
 /* Toast (transitions.dev: sobe com fade + leve escala; abre devagar, fecha rápido) */
 .toast{opacity:0;visibility:hidden;transform:translate(-50%,16px) scale(.97);
   transition:opacity 250ms var(--ease-out),transform 250ms var(--ease-out),visibility 0s linear 250ms}
@@ -199,11 +202,34 @@ ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
 /* Bíblia offline */
 progress{width:100%;height:12px;accent-color:var(--color-olive)}
 
-/* Modo operador: esconde configurações e dá mais espaço ao palco */
-body.operator .op-hide{display:none!important}
-body.operator main{grid-template-columns:minmax(300px,1fr) minmax(0,2fr)}
-@media(max-width:980px){body.operator main{grid-template-columns:1fr}}
-#operatorBtn[aria-pressed=true]{background:var(--color-olive);color:var(--color-page);border-color:var(--color-olive)}
+/* Abas da coluna da esquerda */
+.tabs{display:flex;gap:2px;margin:calc(-1 * var(--space-md)) calc(-1 * var(--space-md)) var(--space-md);padding:0 var(--space-xs);border-bottom:1px solid var(--color-border)}
+.tabs [role=tab]{flex:1;border:0;border-radius:0;background:none;min-height:52px;color:var(--color-muted);font-size:.95rem;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.45rem}
+.tabs [role=tab]::after{content:"";position:absolute;left:var(--space-sm);right:var(--space-sm);bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--color-olive);transform:scaleX(0);transition:transform 200ms var(--ease-out)}
+.tabs [role=tab]:hover{background:none;color:var(--color-ink)}
+.tabs [role=tab][aria-selected=true]{color:var(--color-ink)}
+.tabs [role=tab][aria-selected=true]::after{transform:scaleX(1)}
+.count{font-size:.72rem;font-weight:900;min-width:1.5em;padding:.05rem .4rem;border-radius:99px;background:var(--color-olive-soft);color:var(--color-olive);font-variant-numeric:tabular-nums}
+.tabpanel>.row:first-child,.tabpanel>form:first-child{margin-top:0}
+.ghost{background:none}
+#settingsBtn{display:inline-flex;align-items:center;gap:.45rem}
+#settingsBtn svg{width:18px;height:18px}
+#settingsBtn[aria-expanded=true]{background:var(--color-olive-soft);border-color:var(--color-olive);color:var(--color-olive)}
+.queue{max-height:none}
+
+/* Gaveta de configurações (não modal: o palco continua visível e usável) */
+.drawer{position:fixed;top:0;left:0;bottom:0;z-index:30;width:min(560px,100vw);overflow:auto;background:var(--color-background);border-right:1px solid var(--color-control);box-shadow:12px 0 40px #0008;padding:0 var(--space-md) var(--space-lg);
+  transform:translateX(-24px);opacity:0;transition:transform 350ms var(--ease-out),opacity 350ms var(--ease-out)}
+.drawer.is-open{transform:none;opacity:1;transition-duration:400ms}
+.drawer[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.drawer,.drawer.is-open{transition:none;transform:none}}
+.drawer-head{position:sticky;top:0;z-index:1;background:var(--color-background);display:flex;align-items:center;justify-content:space-between;padding:var(--space-sm) 0 var(--space-xs)}
+.drawer-head h2{margin:0;font-size:1.4rem}
+.drawer-nav{position:sticky;top:68px;z-index:1;background:var(--color-background);display:flex;gap:.35rem;flex-wrap:wrap;padding-bottom:var(--space-sm);border-bottom:1px solid var(--color-border);margin-bottom:var(--space-sm)}
+.drawer-nav a{font-size:.82rem;font-weight:700;text-decoration:none;color:var(--color-muted);border:1px solid var(--color-border);border-radius:99px;padding:.3rem .75rem}
+.drawer-nav a:hover{color:var(--color-ink);border-color:var(--color-olive)}
+.drawer section{border:0;border-radius:0;padding:var(--space-sm) 0 var(--space-md);background:none;border-bottom:1px solid var(--color-border);scroll-margin-top:130px}
+.drawer section:last-child{border-bottom:0}
 
 /* Modo kiosque */
 .thumbs{max-height:300px;overflow:auto;margin-top:var(--space-xs)}
@@ -221,21 +247,26 @@ body.operator main{grid-template-columns:minmax(300px,1fr) minmax(0,2fr)}
 <body>
 <a class="skip" href="#stage">Ir para o palco (Projetar)</a>
 <header class="top">
-  <div>
+  <div class="title">
     <div class="brand">Brasil de Joelhos</div>
     <h1>Projeção bíblica <span class="ver">v1.3</span></h1>
   </div>
   <div class="row" style="margin:0">
     <span class="badge conn" id="connection" role="status"><span class="dot" aria-hidden="true"></span><span id="connText">Telão fechado</span></span>
-    <button id="operatorBtn" type="button" aria-pressed="false" title="Esconde as configurações durante o culto e aumenta o palco">Modo operador</button>
-    <button class="dark" id="open" type="button">Abrir tela do projetor</button>
+    <button id="open" type="button" class="dark">Abrir tela do projetor</button>
+    <button id="settingsBtn" type="button" class="ghost" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Configurações</span></button>
   </div>
 </header>
 
 <main>
-  <div class="col prep">
-    <section aria-labelledby="h-prep">
-      <h2 id="h-prep">Preparar leitura</h2>
+  <div class="col work">
+    <section class="panel">
+      <div class="tabs" role="tablist" aria-label="Área de trabalho">
+        <button type="button" role="tab" id="tab-leitura" aria-controls="panel-leitura" aria-selected="true">Leitura</button>
+        <button type="button" role="tab" id="tab-lista" aria-controls="panel-lista" aria-selected="false" tabindex="-1">Lista <span id="queueCount" class="count" hidden></span></button>
+        <button type="button" role="tab" id="tab-kiosque" aria-controls="panel-kiosque" aria-selected="false" tabindex="-1">Kiosque</button>
+      </div>
+      <div role="tabpanel" id="panel-leitura" aria-labelledby="tab-leitura" class="tabpanel">
       <form id="searchForm">
         <label for="query" style="margin-top:0">Referência bíblica</label>
         <div class="row" style="margin-top:0">
@@ -253,7 +284,6 @@ body.operator main{grid-template-columns:minmax(300px,1fr) minmax(0,2fr)}
       <p id="status" class="status" role="status" aria-live="polite">Pesquise uma referência ou cole o texto abaixo.</p>
       <div id="history" class="history" role="group" aria-label="Buscas recentes"></div>
 
-      <div class="op-hide">
       <div class="grid2">
         <div><label for="reference">Referência exibida</label><input type="text" id="reference" placeholder="João 3:16"></div>
         <div><label for="credit">Crédito da tradução</label><input type="text" id="credit" placeholder="Ex.: Almeida 1911 (domínio público)"></div>
@@ -273,25 +303,110 @@ body.operator main{grid-template-columns:minmax(300px,1fr) minmax(0,2fr)}
         <button id="add" type="button">+ Guardar na lista</button>
         <button id="clearDraft" type="button">Limpar</button>
       </div>
+    </div>
+      <div role="tabpanel" id="panel-lista" aria-labelledby="tab-lista" class="tabpanel" hidden>
+        <div class="queue" id="queue"></div>
+        <div class="row"><button id="clearQueue" type="button" class="quiet">Limpar lista</button></div>
       </div>
-    </section>
-
-    <section aria-labelledby="h-queue">
-      <h2 id="h-queue">Lista de leituras</h2>
-      <div class="queue" id="queue"></div>
-      <div class="op-hide">
+      <div role="tabpanel" id="panel-kiosque" aria-labelledby="tab-kiosque" class="tabpanel" hidden>
+      <p class="hint" style="margin-top:0">Carrossel de imagens em tela cheia, passando sem parar, para recepção, eventos ou TV no saguão. Não usa as leituras.</p>
+      <label for="kioskFiles">Adicionar imagens (pode escolher várias de uma vez)</label>
+      <input id="kioskFiles" type="file" accept="image/*" multiple>
+      <p id="kioskCount" class="hint">Nenhuma imagem.</p>
+      <div id="kioskList" class="thumbs"></div>
+      <label for="kioskTime">Tempo de cada imagem</label>
+      <div class="range-row">
+        <input id="kioskTime" type="range" min="3" max="60" step="1" value="8">
+        <output id="kioskTimeValue" for="kioskTime">8 s</output>
+      </div>
       <div class="row">
-        <button id="export" type="button">Salvar sessão</button>
-        <button id="importBtn" type="button">Abrir sessão</button>
-        <input type="file" id="import" accept=".json,application/json" hidden>
-        <button id="clearQueue" type="button">Limpar lista</button>
+        <label class="check"><input type="checkbox" id="kioskShuffle">Ordem aleatória</label>
+        <label class="check"><input type="checkbox" id="kioskCover" checked>Preencher a tela (recorta bordas)</label>
       </div>
-      <p class="hint">A sessão (arquivo .json) leva a lista, a aparência, as imagens (descanso, fundo e kiosque) e o histórico para outro computador. A Bíblia offline tem arquivo próprio.</p>
-      <button id="wipe" type="button" class="quiet">Encerrar e apagar dados deste computador</button>
+      <div class="row">
+        <button id="kioskStart" type="button" class="dark">Iniciar no telão</button>
+        <button id="kioskHere" type="button">Tela cheia neste computador</button>
+        <button id="kioskStop" type="button">Parar kiosque</button>
+      </div>
+      <div class="row"><button id="kioskClear" type="button" class="quiet">Remover todas as imagens</button></div>
+      <p class="hint">Durante o kiosque, setas, Espaço, Enter e passador não projetam leituras (evita acidentes). Na tela cheia deste computador, saia com <kbd>Esc</kbd>. A tela é mantida ligada enquanto o kiosque roda.</p>
+    </div>
+    </section>
+  </div>
+
+  <aside class="col stage" id="stage" tabindex="-1" aria-labelledby="h-stage">
+    <section>
+      <h2 id="h-stage" class="sr-only">Palco</h2>
+      <div class="monitors">
+        <figure class="mon next">
+          <figcaption><span class="tag">Próximo</span><span id="nextInfo" class="info">Nada preparado</span></figcaption>
+          <div id="previewNext" class="screen frame" role="img" aria-label="Prévia do que será projetado"></div>
+        </figure>
+        <figure class="mon live">
+          <figcaption><span class="tag live-tag"><span class="dot" aria-hidden="true"></span>Ao vivo</span><span id="mode" class="info">Descanso</span></figcaption>
+          <div id="previewLive" class="screen frame" role="img" aria-label="O que está no telão agora"></div>
+        </figure>
+      </div>
+      <div id="strip" class="strip" role="group" aria-label="Telas da leitura preparada"></div>
+      <div class="transport">
+        <button id="prev" type="button" title="Voltar e projetar (←, PageUp)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Anterior</button>
+        <button id="send" type="button" class="primary big" title="Projetar o que está em Próximo (Enter)">Projetar <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></button>
+        <button id="next" type="button" title="Projetar a próxima tela (→, PageDown)">Avançar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="modes" role="group" aria-label="O que o telão mostra">
+        <button id="restore" type="button" aria-pressed="false">Leitura<kbd>F4</kbd></button>
+        <button id="rest" type="button" aria-pressed="true">Descanso<kbd>F2</kbd></button>
+        <button id="black" type="button" aria-pressed="false">Tela preta<kbd>F3</kbd></button>
       </div>
     </section>
+  </aside>
+</main>
 
-    <section class="op-hide" aria-labelledby="h-offline">
+<aside id="settings" class="drawer" role="dialog" aria-modal="false" aria-labelledby="h-settings" hidden>
+  <div class="drawer-head">
+    <h2 id="h-settings" class="plain">Configurações</h2>
+    <button id="settingsClose" type="button" class="icon ghost" aria-label="Fechar configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <nav class="drawer-nav" aria-label="Seções das configurações">
+    <a href="#s-look">Aparência</a><a href="#s-offline">Bíblia offline</a><a href="#s-session">Sessão e dados</a><a href="#s-help">Como usar</a>
+  </nav>
+  <section id="s-look" aria-labelledby="h-look">
+      <h2 id="h-look">Aparência</h2>
+      <label for="image" style="margin-top:0">Imagem de descanso (JPG, PNG ou WebP)</label>
+      <input id="image" type="file" accept="image/*">
+      <div class="row">
+        <button id="removeImage" type="button">Remover imagem</button>
+        <label class="check"><input type="checkbox" id="cover">Preencher a tela (recorta bordas)</label>
+      </div>
+      <label for="bgImage">Imagem de fundo das leituras (opcional)</label>
+      <input id="bgImage" type="file" accept="image/*">
+      <div class="row"><button id="removeBgImage" type="button">Remover fundo das leituras</button></div>
+      <label for="bgDim">Escurecer a imagem de fundo</label>
+      <div class="range-row">
+        <input id="bgDim" type="range" min="0" max="85" step="5" value="55">
+        <output id="bgDimValue" for="bgDim">55%</output>
+      </div>
+      <label for="font">Tamanho do texto</label>
+      <div class="range-row">
+        <button type="button" class="icon" id="fontDown" aria-label="Diminuir texto">A−</button>
+        <input id="font" type="range" min="4" max="12" step="0.5" value="8">
+        <button type="button" class="icon" id="fontUp" aria-label="Aumentar texto">A+</button>
+        <output id="fontValue" for="font">100%</output>
+      </div>
+      <label for="refSize">Tamanho da referência</label>
+      <div class="range-row">
+        <input id="refSize" type="range" min="2.5" max="6" step="0.1" value="3.9">
+        <output id="refValue" for="refSize">100%</output>
+      </div>
+      <div class="swatches">
+        <label class="check" for="bg">Fundo&nbsp;<input id="bg" type="color" value="#161616"></label>
+        <label class="check" for="fg">Texto&nbsp;<input id="fg" type="color" value="#f6f3ec"></label>
+        <label class="check"><input type="checkbox" id="left">Alinhar à esquerda</label>
+      </div>
+      <p id="contrast" class="hint" aria-live="polite"></p>
+      <button id="resetAppearance" type="button">Restaurar aparência padrão</button>
+    </section>
+  <section id="s-offline" aria-labelledby="h-offline">
       <h2 id="h-offline">Bíblia offline</h2>
       <p class="hint" style="margin-top:0">Todo capítulo que você busca fica salvo neste computador e passa a funcionar sem internet. Para deixar tudo pronto antes, baixe abaixo (usa a tradução escolhida em “Preparar leitura”).</p>
       <p id="offlineInfo" class="hint"><b>Verificando…</b></p>
@@ -334,76 +449,23 @@ body.operator main{grid-template-columns:minmax(300px,1fr) minmax(0,2fr)}
       </form>
       <p id="bibleImportStatus" class="hint" aria-live="polite"></p>
     </section>
-
-    <section class="op-hide" aria-labelledby="h-kiosk">
-      <h2 id="h-kiosk">Modo kiosque</h2>
-      <p class="hint" style="margin-top:0">Carrossel de imagens em tela cheia, passando sem parar, para recepção, eventos ou TV no saguão. Não usa as leituras.</p>
-      <label for="kioskFiles">Adicionar imagens (pode escolher várias de uma vez)</label>
-      <input id="kioskFiles" type="file" accept="image/*" multiple>
-      <p id="kioskCount" class="hint">Nenhuma imagem.</p>
-      <div id="kioskList" class="thumbs"></div>
-      <label for="kioskTime">Tempo de cada imagem</label>
-      <div class="range-row">
-        <input id="kioskTime" type="range" min="3" max="60" step="1" value="8">
-        <output id="kioskTimeValue" for="kioskTime">8 s</output>
-      </div>
+  <section id="s-session" aria-labelledby="h-session">
+      <h2 id="h-session">Sessão e dados</h2>
       <div class="row">
-        <label class="check"><input type="checkbox" id="kioskShuffle">Ordem aleatória</label>
-        <label class="check"><input type="checkbox" id="kioskCover" checked>Preencher a tela (recorta bordas)</label>
+        <button id="export" type="button">Salvar sessão</button>
+        <button id="importBtn" type="button">Abrir sessão</button>
+        <input type="file" id="import" accept=".json,application/json" hidden>
       </div>
-      <div class="row">
-        <button id="kioskStart" type="button" class="dark">Iniciar no telão</button>
-        <button id="kioskHere" type="button">Tela cheia neste computador</button>
-        <button id="kioskStop" type="button">Parar kiosque</button>
-      </div>
-      <div class="row"><button id="kioskClear" type="button" class="quiet">Remover todas as imagens</button></div>
-      <p class="hint">Durante o kiosque, setas, Espaço, Enter e passador não projetam leituras (evita acidentes). Na tela cheia deste computador, saia com <kbd>Esc</kbd>. A tela é mantida ligada enquanto o kiosque roda.</p>
-    </section>
-
-    <section class="op-hide" aria-labelledby="h-look">
-      <h2 id="h-look">Aparência</h2>
-      <label for="image" style="margin-top:0">Imagem de descanso (JPG, PNG ou WebP)</label>
-      <input id="image" type="file" accept="image/*">
-      <div class="row">
-        <button id="removeImage" type="button">Remover imagem</button>
-        <label class="check"><input type="checkbox" id="cover">Preencher a tela (recorta bordas)</label>
-      </div>
-      <label for="bgImage">Imagem de fundo das leituras (opcional)</label>
-      <input id="bgImage" type="file" accept="image/*">
-      <div class="row"><button id="removeBgImage" type="button">Remover fundo das leituras</button></div>
-      <label for="bgDim">Escurecer a imagem de fundo</label>
-      <div class="range-row">
-        <input id="bgDim" type="range" min="0" max="85" step="5" value="55">
-        <output id="bgDimValue" for="bgDim">55%</output>
-      </div>
-      <label for="font">Tamanho do texto</label>
-      <div class="range-row">
-        <button type="button" class="icon" id="fontDown" aria-label="Diminuir texto">A−</button>
-        <input id="font" type="range" min="4" max="12" step="0.5" value="8">
-        <button type="button" class="icon" id="fontUp" aria-label="Aumentar texto">A+</button>
-        <output id="fontValue" for="font">100%</output>
-      </div>
-      <label for="refSize">Tamanho da referência</label>
-      <div class="range-row">
-        <input id="refSize" type="range" min="2.5" max="6" step="0.1" value="3.9">
-        <output id="refValue" for="refSize">100%</output>
-      </div>
-      <div class="swatches">
-        <label class="check" for="bg">Fundo&nbsp;<input id="bg" type="color" value="#161616"></label>
-        <label class="check" for="fg">Texto&nbsp;<input id="fg" type="color" value="#f6f3ec"></label>
-        <label class="check"><input type="checkbox" id="left">Alinhar à esquerda</label>
-      </div>
-      <p id="contrast" class="hint" aria-live="polite"></p>
-      <button id="resetAppearance" type="button">Restaurar aparência padrão</button>
-    </section>
-
-    <section class="op-hide" aria-labelledby="h-help">
+      <p class="hint">A sessão (arquivo .json) leva a lista, a aparência, as imagens (descanso, fundo e kiosque) e o histórico para outro computador. A Bíblia offline tem arquivo próprio.</p>
+      <button id="wipe" type="button" class="quiet">Encerrar e apagar dados deste computador</button>
+      </section>
+  <section id="s-help" aria-labelledby="h-help">
       <h2 id="h-help">Como usar</h2>
       <p class="hint"><b>Recebeu este arquivo pelo WhatsApp?</b> Salve-o (por exemplo, na Área de Trabalho), clique nele com o botão direito → <b>Abrir com</b> → <b>Google Chrome</b>. O Microsoft Edge também funciona.</p>
       <ol class="steps hint">
         <li>No Windows, aperte <b>Windows + P</b> e escolha <b>Estender</b> (em “Duplicar” o computador não enxerga o projetor como segunda tela).</li>
         <li>Clique em <b>Abrir tela do projetor</b>. Na primeira vez o Chrome pergunta se pode <b>gerenciar janelas</b>: clique em <b>Permitir</b>. A janela abre direto no projetor; dê <b>duplo clique</b> nela (ou F11) para tela cheia e volte ao painel. Se não for, arraste-a ou use <b>Windows + Shift + seta</b>.</li>
-        <li>Durante o culto, ligue o <b>Modo operador</b> (no topo): ele esconde as configurações e aumenta o palco. A busca, o histórico e a lista continuam à mão.</li>
+        <li>Use as abas <b>Leitura</b>, <b>Lista</b> e <b>Kiosque</b> durante a reunião. Aparência, Bíblia offline e sessão ficam em <b>Configurações</b> (no topo), que abre por cima da coluna da esquerda sem esconder o palco.</li>
         <li>Busque ou cole a leitura, confira em <b>Próximo</b> e clique em <b>Projetar</b>. Depois de projetar, “Próximo” já mostra a tela seguinte; no fim de uma leitura da lista, mostra a próxima leitura. Buscar ou editar nunca muda o telão sozinho.</li>
       </ol>
       <table class="keys" aria-label="Atalhos de teclado">
@@ -419,35 +481,7 @@ body.operator main{grid-template-columns:minmax(300px,1fr) minmax(0,2fr)}
         <p class="hint">As buscas usam a API Midvash (api.midvash.com), com traduções de licença livre, e cada capítulo buscado fica salvo para uso sem internet. Traduções importadas de arquivo funcionam só offline. O crédito da tradução aparece no rodapé do telão e pode ser corrigido no campo “Crédito”. Fontes Lato e Cinzel sob a SIL Open Font License 1.1.</p>
       </details>
     </section>
-  </div>
-
-  <aside class="col stage" id="stage" tabindex="-1" aria-labelledby="h-stage">
-    <section>
-      <h2 id="h-stage" class="sr-only">Palco</h2>
-      <div class="monitors">
-        <figure class="mon next">
-          <figcaption><span class="tag">Próximo</span><span id="nextInfo" class="info">Nada preparado</span></figcaption>
-          <div id="previewNext" class="screen frame" role="img" aria-label="Prévia do que será projetado"></div>
-        </figure>
-        <figure class="mon live">
-          <figcaption><span class="tag live-tag"><span class="dot" aria-hidden="true"></span>Ao vivo</span><span id="mode" class="info">Descanso</span></figcaption>
-          <div id="previewLive" class="screen frame" role="img" aria-label="O que está no telão agora"></div>
-        </figure>
-      </div>
-      <div id="strip" class="strip" role="group" aria-label="Telas da leitura preparada"></div>
-      <div class="transport">
-        <button id="prev" type="button" title="Voltar e projetar (←, PageUp)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Anterior</button>
-        <button id="send" type="button" class="primary big" title="Projetar o que está em Próximo (Enter)">Projetar <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></button>
-        <button id="next" type="button" title="Projetar a próxima tela (→, PageDown)">Avançar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      </div>
-      <div class="modes" role="group" aria-label="O que o telão mostra">
-        <button id="restore" type="button" aria-pressed="false">Leitura<kbd>F4</kbd></button>
-        <button id="rest" type="button" aria-pressed="true">Descanso<kbd>F2</kbd></button>
-        <button id="black" type="button" aria-pressed="false">Tela preta<kbd>F3</kbd></button>
-      </div>
-    </section>
-  </aside>
-</main>
+</aside>
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <div id="kioskOverlay" class="screen" hidden aria-label="Kiosque em tela cheia"></div>
@@ -496,7 +530,7 @@ const S = {
   kiosk: {images: [], time: 8, shuffle: false, cover: true},  // imagens ficam no IndexedDB
   bgImage: '',          // fundo das leituras (independente da imagem de descanso)
   history: [],          // buscas recentes
-  operator: false,
+  tab: 'leitura',       // aba aberta na coluna da esquerda
 };
 
 /* ---------- utilidades ---------- */
@@ -1268,14 +1302,70 @@ function renderHistory() {
   root.hidden = !S.history.length;
 }
 
-/* ---------- modo operador ---------- */
-function setOperator(on) {
-  S.operator = !!on;
-  document.body.classList.toggle('operator', S.operator);
-  $('operatorBtn').setAttribute('aria-pressed', String(S.operator));
-  $('operatorBtn').textContent = S.operator ? 'Sair do modo operador' : 'Modo operador';
-  renderAll();
+/* ---------- abas e configurações ---------- */
+const TABS = ['leitura', 'lista', 'kiosque'];
+function selectTab(name, {focus = false} = {}) {
+  if (!TABS.includes(name)) name = 'leitura';
+  S.tab = name;
+  for (const t of TABS) {
+    const on = t === name;
+    const b = $('tab-' + t);
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1;
+    $('panel-' + t).hidden = !on;
+    if (on && focus) b.focus();
+  }
 }
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('[role=tab]');
+  if (!b) return;
+  selectTab(b.id.slice(4)); saveSettings();
+});
+document.querySelector('.tabs').addEventListener('keydown', e => {
+  const i = TABS.indexOf(S.tab);
+  const go = {ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1}[e.key];
+  if (go === undefined) return;
+  e.preventDefault(); e.stopPropagation();
+  selectTab(TABS[(go + TABS.length) % TABS.length], {focus: true}); saveSettings();
+});
+
+let settingsTimer = 0;
+const settingsOpen = () => !$('settings').hidden;
+function openSettings(target) {
+  const d = $('settings');
+  clearTimeout(settingsTimer);
+  if (d.hidden) { d.hidden = false; void d.offsetWidth; }
+  d.classList.add('is-open');
+  $('settingsBtn').setAttribute('aria-expanded', 'true');
+  if (target) target.scrollIntoView({block: 'nearest'}); else $('settingsClose').focus();
+}
+function closeSettings({focus = true} = {}) {
+  const d = $('settings');
+  if (d.hidden) return;
+  d.classList.remove('is-open');
+  $('settingsBtn').setAttribute('aria-expanded', 'false');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  settingsTimer = setTimeout(() => { d.hidden = true; }, reduce ? 0 : 350);
+  if (focus && d.contains(document.activeElement)) $('settingsBtn').focus();
+}
+$('settingsBtn').onclick = () => settingsOpen() && $('settings').classList.contains('is-open') ? closeSettings() : openSettings();
+$('settingsClose').onclick = () => closeSettings();
+$('settings').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSettings(); }
+});
+for (const a of document.querySelectorAll('.drawer-nav a')) {
+  a.onclick = e => { e.preventDefault(); document.querySelector(a.getAttribute('href')).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); };
+}
+/* Mostra um controle: abre a aba ou as configurações onde ele está. */
+function reveal(el) {
+  if (typeof el === 'string') el = document.querySelector(el);
+  if (!el) return;
+  const panel = el.closest('[role=tabpanel]');
+  if (panel) selectTab(panel.id.slice(6));
+  if (el.closest('#settings')) { if (!settingsOpen() || !$('settings').classList.contains('is-open')) openSettings(el); }
+  else if (panel && settingsOpen()) closeSettings({focus: false});
+}
+window.reveal = reveal;
 
 async function saveKioskImages() {
   try { await idb.set('kiosk', S.kiosk.images); }
@@ -1792,6 +1882,8 @@ function currentItem() {
 
 function renderQueue() {
   const root = $('queue');
+  const qc = $('queueCount');
+  qc.textContent = S.queue.length; qc.hidden = !S.queue.length;
   root.replaceChildren();
   if (!S.queue.length) {
     const t = document.createElement('p');
@@ -1940,7 +2032,7 @@ function settingsData() {
     ratio: S.ratio,
     kiosk: {time: S.kiosk.time, shuffle: S.kiosk.shuffle, cover: S.kiosk.cover},
     history: S.history,
-    operator: S.operator,
+    tab: S.tab,
     draft: {query: $('query').value, ref: $('reference').value, text: $('verseText').value, credit: $('credit').value, queueIndex: S.reading.queueIndex},
   };
 }
@@ -1988,7 +2080,7 @@ function applySettings(s) {
   if (Array.isArray(s.history)) {
     S.history = s.history.filter(h => h && typeof h.query === 'string' && typeof h.label === 'string' && typeof h.ver === 'string').slice(0, 20);
   }
-  if (typeof s.operator === 'boolean') S.operator = s.operator;
+  if (TABS.includes(s.tab)) S.tab = s.tab;
   if (s.kiosk && typeof s.kiosk === 'object') {
     if (Number.isFinite(Number(s.kiosk.time))) S.kiosk.time = clamp(Math.round(Number(s.kiosk.time)), 3, 60);
     if (typeof s.kiosk.shuffle === 'boolean') S.kiosk.shuffle = s.kiosk.shuffle;
@@ -2064,7 +2156,7 @@ async function importSession() {
     }
     saveBgImage();
     renderHistory();
-    setOperator(S.operator);
+    selectTab(S.tab);
     if (s.kiosk && Array.isArray(s.kiosk.images)) {
       const imgs = [];
       for (const x of s.kiosk.images.slice(0, 200)) {
@@ -2105,6 +2197,7 @@ function onKey(e) {
   if (k === 'F3') return act(() => setMode('black'));
   if (k === 'F4') return act(() => setMode('verse'));
   if (k === 'F5' && inProjector) return e.preventDefault(); // passadores enviam F5: não recarregar o telão
+  if (k === 'Escape' && !inProjector && settingsOpen()) return act(() => closeSettings());
   if (typing) return;
   // Kiosque no telão: avançar/voltar/Enter/B não fazem nada (evita projetar leitura por acidente).
   if (S.live.kind === 'kiosk' && ['PageDown', 'ArrowRight', 'ArrowDown', ' ', 'PageUp', 'ArrowLeft', 'ArrowUp', 'Enter', 'b', 'B', '.'].includes(k)) {
@@ -2171,7 +2264,7 @@ $('wipe').onclick = () => {
   S.bgImage = ''; S.history = []; $('bgImage').value = '';
   customVersions = []; saveCustomVersions();
   renderHistory();
-  setOperator(false);
+  selectTab('leitura'); closeSettings({focus: false});
   try {
     for (const k of Object.keys(sessionStorage)) if (k.startsWith('bible:') || k === KEY_OPEN || k === KEY_LIVE) sessionStorage.removeItem(k);
   } catch { /* ok */ }
@@ -2204,7 +2297,6 @@ $('clearQueue').onclick = () => {
     S.queue = backup; S.reading.queueIndex = prevReading; S.liveQueue = prevLive; saveSettings(); renderAll();
   }}});
 };
-$('operatorBtn').onclick = () => { setOperator(!S.operator); saveSettings(); };
 $('bgImage').onchange = async () => {
   const f = $('bgImage').files[0];
   if (!f) return;
@@ -2337,9 +2429,7 @@ restoreLive();
 applyRatio();
 renderKiosk();
 renderHistory();
-document.body.classList.toggle('operator', S.operator);
-$('operatorBtn').setAttribute('aria-pressed', String(S.operator));
-$('operatorBtn').textContent = S.operator ? 'Sair do modo operador' : 'Modo operador';
+selectTab(S.tab);
 refreshOfflineInfo();
 rebuild({keepIndex: false});
 loadKioskImages();

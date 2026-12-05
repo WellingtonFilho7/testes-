@@ -47,13 +47,17 @@ O aplicativo não traz nenhum desses textos: quem importa é responsável pelos 
   e permissão concedida tarde demais (aparece o botão “Abrir telão”).
 - Teste: `node projecao-biblica/test/screens.mjs`.
 
-## Visual novo (v1.3)
-Paleta própria, no lugar do guia de estilo anterior: **off-white** (`#f6f3ec`) de fundo, **preto** (`#161616`) para texto e
-botões escuros, **verde-oliva** (`#5a6427`) nos detalhes (rótulos, seleção, foco, telão conectado) e **terracota** (`#e07a3f`)
-como acento, reservado ao botão **Projetar** e aos números dos versículos no telão. O padrão do telão passou a ser fundo preto
-com texto off-white. Os contrastes de texto ficam acima de 4,5:1.
+## Visual novo (v1.3) — "console quente" com abas
+- **Paleta escura**, pensada para a sala com projetor: fundo `#141412`, cartões `#1d1d1a`, texto `#eeebe3`.
+  **Verde-oliva** (`#a4b05f`) marca seleção, aba ativa e a prévia **Próximo**; **terracota** (`#e07a3f`) fica só no botão
+  **Projetar**; **vermelho** (`#ee5d61`) é exclusivo do **Ao vivo**. Todos os textos passam de 4,5:1.
+- **Menos seções na tela.** A coluna da esquerda virou três abas: **Leitura** (busca, histórico, texto), **Lista**
+  (com contador) e **Kiosque**. Setas ← → trocam de aba; a aba aberta é lembrada.
+- **Configurações** (botão ⚙ no topo) abre uma gaveta por cima da coluna da esquerda com Aparência, Bíblia offline,
+  Outras traduções, Sessão e dados e Como usar. O palco continua visível e funcionando; Esc fecha.
+- O **modo operador** saiu: as abas já deixam a tela limpa durante a reunião.
 
-## Novidades da v1.3 — Bíblia offline, histórico, modo operador e fundo das leituras
+## Novidades da v1.3 — Bíblia offline, histórico e fundo das leituras
 - **Bíblia offline.** Cada capítulo buscado fica salvo no navegador (IndexedDB) e volta a funcionar sem internet.
   Na seção *Bíblia offline* dá para baixar antes um livro, o NT, o AT ou a Bíblia inteira (1.189 capítulos), na tradução escolhida.
   Para o computador da igreja sem internet: **Exportar arquivo** em um computador com internet e **Importar arquivo** no outro.
@@ -61,8 +65,6 @@ com texto off-white. Os contrastes de texto ficam acima de 4,5:1.
   *Licença:* o texto vem da mesma fonte usada na busca (Midvash). Não embutimos nenhuma Bíblia no arquivo:
   não encontramos uma fonte de texto completo com licença livre verificável acessível daqui. Use traduções de licença livre (NVA, Almeida Livre, BPM, Almeida 1911).
 - **Histórico de buscas:** as 8 últimas aparecem como botões abaixo da busca (um clique refaz a busca, na mesma tradução). Só entram buscas que deram certo.
-- **Modo operador** (botão no topo): esconde Aparência, Kiosque, Bíblia offline, Ajuda e os botões de sessão, e alarga o palco.
-  Busca, histórico, lista e controles continuam visíveis. Fica ligado após recarregar.
 - **Fundo das leituras:** imagem própria para as leituras, independente da imagem de descanso, com controle de **escurecimento** (padrão 55%)
   e aviso abaixo de 45%.
 - **Sessão portátil:** “Salvar sessão” agora leva também o fundo das leituras, o escurecimento e o histórico.

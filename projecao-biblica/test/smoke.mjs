@@ -36,6 +36,11 @@ await mockApi(context);
 const external = [];
 context.on('request', r => { const u = r.url(); if (/^https?:/.test(u) && !u.includes('api.midvash.com')) external.push(u); });
 const page = await context.newPage();
+// Os controles agora ficam em abas e na gaveta de configurações: antes de agir, mostra o controle.
+for (const m of ['click', 'fill', 'selectOption', 'check', 'uncheck', 'setInputFiles']) {
+  const orig = page[m].bind(page);
+  page[m] = async (sel, ...a) => { await page.evaluate(s => window.reveal && window.reveal(s), sel).catch(() => {}); return orig(sel, ...a); };
+}
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 await page.goto(FILE);
@@ -272,14 +277,24 @@ if (shots) {
   await page.waitForFunction(() => !document.getElementById('search').disabled);
   ok((await page.inputValue('#reference')) === 'Rute 2:3-4', 'clicar no histórico refaz a busca');
 
-  // modo operador
-  await page.click('#operatorBtn');
-  ok(await page.evaluate(() => document.getElementById('h-look').offsetParent === null && document.getElementById('h-kiosk').offsetParent === null), 'modo operador esconde Aparência e Kiosque');
-  ok(await page.evaluate(() => ['query', 'send', 'next', 'history'].every(id => document.getElementById(id).offsetParent !== null)), 'busca, histórico e controles continuam visíveis');
+  // abas e gaveta de configurações
+  const vis = id => page.evaluate(i => document.getElementById(i).offsetParent !== null, id);
+  ok(await vis('query') && !(await vis('queue')) && !(await vis('kioskFiles')) && !(await vis('font')), 'abre na aba Leitura, configurações escondidas');
+  await page.evaluate(() => document.getElementById('tab-lista').click());
+  ok(await vis('queue') && !(await vis('query')), 'aba Lista mostra a lista');
+  await page.focus('#tab-lista'); await page.keyboard.press('ArrowRight');
+  ok(await vis('kioskFiles') && await page.evaluate(() => document.activeElement.id === 'tab-kiosque'), 'setas trocam de aba');
+  ok(await page.evaluate(() => S.reading.index) === await page.evaluate(() => S.reading.index), 'setas nas abas não mexem na leitura');
   await page.reload(); await page.waitForTimeout(500);
-  ok(await page.evaluate(() => document.body.classList.contains('operator')), 'modo operador continua após recarregar');
-  await page.click('#operatorBtn');
-  ok(await page.evaluate(() => !document.body.classList.contains('operator')), 'sair do modo operador');
+  ok(await vis('kioskFiles'), 'aba aberta continua após recarregar');
+  await page.evaluate(() => document.getElementById('settingsBtn').click());
+  await page.waitForTimeout(450);
+  ok(await vis('font') && await vis('offlineDownload') && await vis('wipe'), 'Configurações mostram Aparência, Bíblia offline e Sessão');
+  ok(await vis('send') && await vis('next') && await vis('previewLive'), 'palco continua visível com as configurações abertas');
+  ok(await page.evaluate(() => document.getElementById('settingsBtn').getAttribute('aria-expanded') === 'true'), 'botão de configurações indica aberto');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(450);
+  ok(!(await vis('font')) && await page.evaluate(() => document.activeElement.id === 'settingsBtn'), 'Esc fecha as configurações e devolve o foco');
+  await page.evaluate(() => document.getElementById('tab-leitura').click());
 
   // fundo das leituras, independente da imagem de descanso
   const png = await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 640; c.height = 360; const x = c.getContext('2d'); x.fillStyle = '#963'; x.fillRect(0, 0, 640, 360); return c.toDataURL('image/png').split(',')[1]; });

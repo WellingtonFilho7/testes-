@@ -383,7 +383,7 @@ const BOOKS = ('Gênesis|Gn;Êxodo|Ex;Levítico|Lv;Números|Nm;Deuteronômio|Dt;
   'Hebreus|Hb;Tiago|Tg;1 Pedro|1Pe;2 Pedro|2Pe;1 João|1Jo;2 João|2Jo;3 João|3Jo;Judas|Jd;Apocalipse|Ap')
   .split(';').map(x => x.split('|'));
 
-const fold = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[\s.]/g, '');
+const fold = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s.]/g, '');
 
 function findBook(name) {
   const raw = name.trim().toLowerCase().replace(/[\s.]/g, '');
@@ -400,7 +400,7 @@ function parseQuery(input) {
   const book = findBook(m[1]);
   if (!book) throw new Error(`Livro “${m[1].trim()}” não reconhecido. Use o nome completo ou uma abreviação comum (Gn, Sl, Jo, 1Co…).`);
   const name = book[0];
-  const slug = name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ /g, '-');
+  const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ /g, '-');
   const ch = Number(m[2]);
   if (ch < 1) throw new Error('Capítulo inválido.');
   const parts = [];

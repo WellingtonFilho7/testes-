@@ -305,8 +305,10 @@ if (shots) {
   await context.unroute('https://api.midvash.com/**');
   await context.route('https://api.midvash.com/**', r => r.abort('internetdisconnected'));
   const books = Array.from({length: 66}, (_, i) => ({abbrev: 'b' + i, chapters: [['Primeiro versículo do livro ' + (i + 1) + '.', 'Segundo versículo.'], ['Capítulo dois, versículo um.']]}));
-  page.once('dialog', d => d.accept('Tradução Teste JSON'));
   await page.setInputFiles('#bibleImport', {name: 'teste.json', mimeType: 'application/json', buffer: Buffer.from(String.fromCharCode(0xfeff) + JSON.stringify(books))});
+  await page.waitForSelector('#bibleNameForm:not([hidden])');
+  ok((await page.inputValue('#bibleName')) === 'teste' && await page.evaluate(() => document.activeElement.id === 'bibleName'), 'nome da tradução pedido num campo da página (com foco)');
+  await page.fill('#bibleName', 'Tradução Teste JSON'); await page.keyboard.press('Enter');
   await page.waitForFunction(() => /importados/.test(document.getElementById('bibleImportStatus').textContent));
   ok(await page.evaluate(() => document.getElementById('version').value === 'u-traducaotestejson' && [...document.querySelectorAll('#version optgroup option')].length === 1), 'JSON importado vira tradução selecionável (grupo Importadas)');
   await search('Jo 2:1');
@@ -314,8 +316,10 @@ if (shots) {
   await search('Jo 9:1');
   ok((await page.textContent('#status')).includes('não está no arquivo'), 'capítulo ausente no arquivo: aviso claro');
   const xml = `<?xml version="1.0" encoding="utf-8"?><XMLBIBLE biblename="Bíblia XML de Teste"><BIBLEBOOK bnumber="19"><CHAPTER cnumber="23"><VERS vnumber="1">O Senhor é o meu pastor<NOTE>nota</NOTE>.</VERS><VERS vnumber="2">Verso dois.</VERS></CHAPTER></BIBLEBOOK></XMLBIBLE>`;
-  page.once('dialog', d => { ok(d.defaultValue() === 'Bíblia XML de Teste', 'nome sugerido vem do arquivo XML'); d.accept(d.defaultValue()); });
   await page.setInputFiles('#bibleImport', {name: 'x.xml', mimeType: 'text/xml', buffer: Buffer.from(xml)});
+  await page.waitForSelector('#bibleNameForm:not([hidden])');
+  ok((await page.inputValue('#bibleName')) === 'Bíblia XML de Teste', 'nome sugerido vem do arquivo XML');
+  await page.click('#bibleNameForm button[type=submit]');
   await page.waitForFunction(() => /Bíblia XML de Teste:/.test(document.getElementById('bibleImportStatus').textContent));
   await search('Sl 23:1-2');
   ok((await page.inputValue('#verseText')) === '1 O Senhor é o meu pastor.\n2 Verso dois.', 'XML Zefania importado (notas removidas)');
@@ -388,6 +392,22 @@ if (shots) {
   ok(await page.evaluate(async () => (await idb.get('kiosk')) === undefined && S.kiosk.images.length === 0), 'Encerrar apaga também as imagens do kiosque');
   ok(await page.evaluate(async () => !localStorage.getItem('projecao-biblica-v2-fundo') && !S.bgImage && !S.history.length && (await idb.bcount('nva')) === 0), 'Encerrar apaga fundo, histórico e Bíblia offline');
   ok(await page.evaluate(() => !localStorage.getItem('projecao-biblica-v2-traducoes') && !document.querySelector('#version optgroup')), 'Encerrar apaga as traduções importadas');
+}
+
+// 18. Auditoria: acessibilidade e acabamento
+{
+  ok(await page.evaluate(() => ['previewNext', 'previewLive'].every(id => document.getElementById(id).getAttribute('role') === 'img')), 'prévias expostas ao leitor de tela (role=img)');
+  await page.evaluate(() => toast('Erro de teste', {error: true}));
+  ok(await page.evaluate(() => document.getElementById('toast').getAttribute('role') === 'alert'), 'mensagem de erro anunciada como alerta');
+  await page.waitForTimeout(400);
+  ok(await page.evaluate(() => getComputedStyle(document.getElementById('toast')).opacity === '1'), 'aviso aparece com transição');
+  await page.reload(); await page.waitForTimeout(300);
+  await page.keyboard.press('Tab');
+  ok(await page.evaluate(() => document.activeElement.classList.contains('skip')), 'primeiro Tab mostra o atalho “Ir para o palco”');
+  await page.keyboard.press('Enter');
+  ok(await page.evaluate(() => document.activeElement.id === 'stage'), 'atalho leva o foco ao palco');
+  ok(await page.evaluate(() => !document.querySelector('.queueitem .icon, .thumb .icon') || document.querySelector('.queueitem .icon svg, .thumb .icon svg')), 'botões de ícone usam SVG');
+  ok(await page.evaluate(() => [...document.querySelectorAll('.steps li')].filter(li => li.textContent.includes('Windows + P')).length === 1), 'ajuda sem passos repetidos');
 }
 
 ok(errors.length === 0, `sem erros de JavaScript ${errors.length ? errors.join(' | ') : ''}`);

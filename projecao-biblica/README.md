@@ -20,6 +20,16 @@ Controle de telão para leituras bíblicas. É um **arquivo HTML único**: abra
    aparência salvas continuam valendo, porque ficam guardadas no navegador.
 4. Na primeira vez que clicar em “Abrir tela do projetor”, permita pop-ups, se o Chrome pedir.
 
+## Correções da auditoria de design (v1.3)
+Auditoria com as diretrizes de interface da Vercel e o Impeccable (nota 15/20 → sem pendências técnicas):
+- Ajuda sem passos repetidos e com a informação de internet atualizada; teclas (`kbd`) com contraste ≥ 4,5:1.
+- Prévias “Próximo” e “Ao vivo” descritas para leitor de tela; erros anunciados como alerta; atalho **Ir para o palco**
+  (primeiro Tab); tabela de atalhos com cabeçalho; seletor “Dividir” com 44 px.
+- Nome da tradução importada num campo da página (sem caixa do navegador).
+- Controles deslizantes salvam ao soltar; ícones desenhados (SVG) no lugar de setas de texto; seleção, cursor e barra de rolagem
+  na paleta; aviso com transição de entrada e saída (transitions.dev), desligada com “reduzir movimento”.
+- O detector ainda aponta a fonte Lato e o fundo off-white como “comuns”: são escolhas do projeto e ficam.
+
 ## Importar outras traduções (v1.3)
 Na seção *Bíblia offline → Outras traduções*, o botão **Importar tradução (JSON ou XML)** aceita:
 - **JSON com lista de livros**: `[{"abbrev": "gn", "chapters": [["v1", "v2", …], …]}, …]`. Usa os 66 livros na ordem ou identifica pelo nome.

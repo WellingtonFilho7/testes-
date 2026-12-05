@@ -20,6 +20,21 @@ Controle de telão para leituras bíblicas. É um **arquivo HTML único**: abra
    aparência salvas continuam valendo, porque ficam guardadas no navegador.
 4. Na primeira vez que clicar em “Abrir tela do projetor”, permita pop-ups, se o Chrome pedir.
 
+## Novidades da v1.3 — Modo kiosque
+Carrossel de imagens em tela cheia, passando sem parar, separado das leituras (recepção, eventos, TV no saguão).
+- **Adicionar várias imagens de uma vez**, reordenar (↑↓), remover (com desfazer) ou remover todas.
+  As imagens são reduzidas ao tamanho de tela e guardadas no navegador (IndexedDB, que comporta dezenas de imagens).
+- **Tempo único** por imagem (3 a 60 s), **transição suave**, **ordem aleatória** opcional (sem repetir a mesma imagem na virada)
+  e opção de **preencher a tela** ou mostrar a imagem inteira.
+- **Dois jeitos de rodar:** *Iniciar no telão* (janela do projetor) ou *Tela cheia neste computador*, para uma TV ligada
+  direto no computador (sai com **Esc**).
+- **À prova de acidentes:** durante o kiosque, setas, Espaço, Enter, B e passador não fazem nada; ninguém projeta uma leitura
+  sem querer. F2, F3 e F4 (no painel) encerram o kiosque no telão.
+- **A tela não apaga:** o aplicativo pede ao sistema para manter a tela ligada durante o kiosque e enquanto o telão está aberto
+  (quando o navegador permite).
+- As imagens do kiosque entram no **Salvar sessão** e são apagadas em **Encerrar e apagar dados**.
+- Teste automático: 63 verificações.
+
 ## Novidades da v1.2.1 (correções da revisão)
 - **Uma busca lenta não sobrescreve mais o que você preparou.** Ela é cancelada se você editar o texto, escolher
   outra leitura da lista, limpar ou abrir uma sessão.

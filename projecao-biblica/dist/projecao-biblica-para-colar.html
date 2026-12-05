@@ -159,6 +159,15 @@ ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
 .toast .link{color:#fff}
 .toast[hidden]{display:none}
 
+/* Modo kiosque */
+.thumbs{max-height:300px;overflow:auto;margin-top:var(--space-xs)}
+.thumb{display:flex;gap:var(--space-xs);align-items:center;border-bottom:1px solid var(--color-border);padding:.35rem 0}
+.thumb img{width:72px;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:#000;flex:none}
+.thumb span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.875rem}
+.thumb .icon{box-shadow:none;min-width:40px}
+#kioskOverlay{position:fixed;inset:0;z-index:50;cursor:none}
+#kioskOverlay[hidden]{display:none}
+
 /* Área de medição (fora da tela) */
 #measure{position:absolute;left:-100000px;top:0;width:1600px;height:900px;visibility:hidden;pointer-events:none}
 </style>
@@ -167,7 +176,7 @@ ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
 <header class="top">
   <div>
     <div class="brand">Brasil de Joelhos</div>
-    <h1>Projeção bíblica <span class="ver">v1.2.1</span></h1>
+    <h1>Projeção bíblica <span class="ver">v1.3</span></h1>
   </div>
   <div class="row" style="margin:0">
     <span class="badge conn" id="connection" role="status"><span class="dot" aria-hidden="true"></span><span id="connText">Telão fechado</span></span>
@@ -229,6 +238,31 @@ ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
       <button id="wipe" type="button" class="quiet">Encerrar e apagar dados deste computador</button>
     </section>
 
+    <section aria-labelledby="h-kiosk">
+      <h2 id="h-kiosk">Modo kiosque</h2>
+      <p class="hint" style="margin-top:0">Carrossel de imagens em tela cheia, passando sem parar, para recepção, eventos ou TV no saguão. Não usa as leituras.</p>
+      <label for="kioskFiles">Adicionar imagens (pode escolher várias de uma vez)</label>
+      <input id="kioskFiles" type="file" accept="image/*" multiple>
+      <p id="kioskCount" class="hint">Nenhuma imagem.</p>
+      <div id="kioskList" class="thumbs"></div>
+      <label for="kioskTime">Tempo de cada imagem</label>
+      <div class="range-row">
+        <input id="kioskTime" type="range" min="3" max="60" step="1" value="8">
+        <output id="kioskTimeValue" for="kioskTime">8 s</output>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="kioskShuffle">Ordem aleatória</label>
+        <label class="check"><input type="checkbox" id="kioskCover" checked>Preencher a tela (recorta bordas)</label>
+      </div>
+      <div class="row">
+        <button id="kioskStart" type="button" class="dark">Iniciar no telão</button>
+        <button id="kioskHere" type="button">Tela cheia neste computador</button>
+        <button id="kioskStop" type="button">Parar kiosque</button>
+      </div>
+      <div class="row"><button id="kioskClear" type="button" class="quiet">Remover todas as imagens</button></div>
+      <p class="hint">Durante o kiosque, setas, Espaço, Enter e passador não projetam leituras (evita acidentes). Na tela cheia deste computador, saia com <kbd>Esc</kbd>. A tela é mantida ligada enquanto o kiosque roda.</p>
+    </section>
+
     <section aria-labelledby="h-look">
       <h2 id="h-look">Aparência</h2>
       <label for="image" style="margin-top:0">Imagem de descanso (JPG, PNG ou WebP)</label>
@@ -272,7 +306,7 @@ ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
         <tr><td><kbd>→</kbd> <kbd>↓</kbd> <kbd>PageDown</kbd> <kbd>Espaço</kbd></td><td>Avançar: projeta o que está em “Próximo” (passadores de slides funcionam)</td></tr>
         <tr><td><kbd>←</kbd> <kbd>↑</kbd> <kbd>PageUp</kbd></td><td>Voltar uma tela (passa para a leitura anterior da lista)</td></tr>
         <tr><td><kbd>B</kbd> ou <kbd>.</kbd></td><td>Liga/desliga a tela preta</td></tr>
-        <tr><td><kbd>F2</kbd> · <kbd>F3</kbd> · <kbd>F4</kbd></td><td>Descanso · Tela preta · Voltar à leitura</td></tr>
+        <tr><td><kbd>F2</kbd> · <kbd>F3</kbd> · <kbd>F4</kbd></td><td>Descanso · Tela preta · Voltar à leitura (também encerram o kiosque no telão)</td></tr>
       </table>
       <p class="hint">Os atalhos funcionam no painel e na janela do telão. Setas, Espaço e Enter são ignorados enquanto você digita num campo.</p>
       <details><summary>Fonte bíblica e funcionamento</summary>
@@ -310,12 +344,13 @@ ol.steps{padding-left:1.2rem;margin:.25rem 0}ol.steps li{margin:.25rem 0}
 </main>
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="kioskOverlay" class="screen" hidden aria-label="Kiosque em tela cheia"></div>
 <div id="measure" class="screen" aria-hidden="true"></div>
 
 <script>
 'use strict';
 /* ==========================================================================
-   Projeção bíblica — Brasil de Joelhos · v1.2.1
+   Projeção bíblica — Brasil de Joelhos · v1.3
    Arquivo único e portátil. Seções: constantes · utilidades · referências e
    busca · texto e paginação · desenho · telão · palco · lista · aparência ·
    persistência · teclado · inicialização.
@@ -347,6 +382,7 @@ const S = {
   searchToken: 0,
   searching: false,
   readings: new Map(),  // telas das últimas leituras (para voltar entre leituras)
+  kiosk: {images: [], time: 8, shuffle: false, cover: true},  // imagens ficam no IndexedDB
 };
 
 /* ---------- utilidades ---------- */
@@ -716,6 +752,205 @@ function rebuild({keepIndex = true, remapLive = false} = {}) {
   renderAll();
 }
 
+/* ---------- modo kiosque: carrossel com fade ----------
+   O temporizador roda na própria janela onde o carrossel aparece (telão ou este painel). */
+function kioskEngine(root, list, ms, shuffle, fit, key) {
+  if (root._kiosk) root._kiosk.stop();
+  const doc = root.ownerDocument, win = doc.defaultView;
+  const reduce = win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.replaceChildren();
+  root.style.background = '#000';
+  const layers = [0, 1].map(() => {
+    const im = doc.createElement('img');
+    im.alt = '';
+    im.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:${fit};opacity:0;transition:${reduce ? 'none' : 'opacity 1.2s ease'}`;
+    root.append(im);
+    return im;
+  });
+  const order = list.map((_, i) => i);
+  const reshuffle = () => {
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  };
+  let pos = -1, front = 1, timer = null, stopped = false;
+  if (shuffle) reshuffle();
+  const show = () => {
+    if (stopped || !list.length) return;
+    pos++;
+    if (pos >= order.length) {
+      pos = 0;
+      if (shuffle && order.length > 2) {
+        const last = order[order.length - 1];
+        reshuffle();
+        if (order[0] === last) [order[0], order[1]] = [order[1], order[0]]; // não repete a mesma imagem na virada
+      }
+    }
+    const next = layers[1 - front];
+    const go = () => {
+      if (stopped) return;
+      next.style.opacity = '1';
+      layers[front].style.opacity = '0';
+      front = 1 - front;
+      if (list.length > 1) timer = win.setTimeout(show, ms);
+    };
+    next.src = list[order[pos]];
+    next.decode().then(go, go);
+  };
+  show();
+  root._kiosk = {key, stop() { stopped = true; win.clearTimeout(timer); }};
+}
+
+function kioskKey() {
+  const k = S.kiosk;
+  return k.images.map(i => i.id).join(',') + '|' + k.time + '|' + k.shuffle + '|' + k.cover;
+}
+
+/* Pede ao sistema para não apagar a tela (quando suportado). */
+async function keepAwake(win) {
+  try {
+    if (win.navigator.wakeLock && win.document.visibilityState === 'visible' && !(win._wake && !win._wake.released)) {
+      win._wake = await win.navigator.wakeLock.request('screen');
+    }
+  } catch { /* sem suporte ou sem permissão: segue normalmente */ }
+}
+
+/* IndexedDB: guarda as imagens do kiosque (cabem muito mais que no localStorage). */
+const idb = {
+  db: null,
+  open() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('projecao-biblica', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => { this.db = r.result; res(this.db); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async get(k) {
+    const db = await this.open();
+    return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  },
+  async set(k, v) {
+    const db = await this.open();
+    return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); });
+  },
+  async del(k) {
+    const db = await this.open();
+    return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); });
+  },
+};
+
+async function saveKioskImages() {
+  try { await idb.set('kiosk', S.kiosk.images); }
+  catch { toast('Não foi possível guardar as imagens do kiosque neste navegador (espaço cheio?). Use “Salvar sessão”.', {error: true, ms: 10000}); }
+}
+
+async function loadKioskImages() {
+  try {
+    const list = await idb.get('kiosk');
+    if (Array.isArray(list)) S.kiosk.images = list.filter(validKioskImage);
+  } catch { /* IndexedDB indisponível */ }
+  renderKiosk();
+  renderAll();
+}
+
+const validKioskImage = x => x && typeof x.data === 'string' && x.data.startsWith('data:image/') && typeof x.id === 'string';
+let kioskSeq = 0;
+const newKioskId = () => Date.now().toString(36) + '-' + (kioskSeq++).toString(36) + Math.random().toString(36).slice(2, 6);
+
+async function addKioskBlobs(files) {
+  let added = 0, failed = 0;
+  for (const f of files) {
+    try {
+      S.kiosk.images.push({id: newKioskId(), name: f.name || `imagem ${S.kiosk.images.length + 1}`, data: await prepareImage(f)});
+      added++;
+    } catch { failed++; }
+    renderKiosk();
+  }
+  await saveKioskImages();
+  renderAll();
+  toast(`${added} imagem(ns) adicionada(s) ao kiosque${failed ? ` · ${failed} não puderam ser lidas` : ''}.`, {error: !!failed && !added, ms: 3500});
+}
+
+function renderKiosk() {
+  const k = S.kiosk, root = $('kioskList');
+  root.replaceChildren();
+  k.images.forEach((img, i) => {
+    const row = document.createElement('div');
+    row.className = 'thumb';
+    const t = document.createElement('img'); t.src = img.data; t.alt = '';
+    const name = document.createElement('span'); name.textContent = `${i + 1}. ${img.name}`; name.title = img.name;
+    const mk = (txt, aria, fn, disabled) => {
+      const x = document.createElement('button');
+      x.type = 'button'; x.className = 'icon'; x.textContent = txt; x.title = aria;
+      x.setAttribute('aria-label', aria); x.disabled = !!disabled; x.onclick = fn;
+      return x;
+    };
+    const move = d => { const j = i + d; [k.images[i], k.images[j]] = [k.images[j], k.images[i]]; saveKioskImages(); renderKiosk(); renderAll(); };
+    row.append(t, name,
+      mk('↑', `Subir ${img.name}`, () => move(-1), i === 0),
+      mk('↓', `Descer ${img.name}`, () => move(1), i === k.images.length - 1),
+      mk('×', `Remover ${img.name}`, () => {
+        const [gone] = k.images.splice(i, 1);
+        saveKioskImages(); renderKiosk(); renderAll();
+        toast(`“${gone.name}” removida do kiosque.`, {action: {label: 'Desfazer', fn: () => { k.images.splice(i, 0, gone); saveKioskImages(); renderKiosk(); renderAll(); }}});
+      }));
+    root.append(row);
+  });
+  const n = k.images.length;
+  $('kioskCount').textContent = n ? `${n} imagem(ns) · volta completa em ${formatDuration(n * k.time)}.` : 'Nenhuma imagem. Adicione imagens para usar o kiosque.';
+  $('kioskTime').value = k.time;
+  $('kioskTimeValue').textContent = k.time + ' s';
+  $('kioskShuffle').checked = k.shuffle;
+  $('kioskCover').checked = k.cover;
+  $('kioskStart').disabled = !n;
+  $('kioskHere').disabled = !n;
+  $('kioskClear').disabled = !n;
+  $('kioskStop').disabled = !(S.live.kind === 'kiosk' || !$('kioskOverlay').hidden);
+}
+
+function formatDuration(sec) {
+  const m = Math.floor(sec / 60), r = sec % 60;
+  return m ? `${m} min${r ? ' ' + r + ' s' : ''}` : `${r} s`;
+}
+
+function startKioskOnScreen() {
+  if (!S.kiosk.images.length) { toast('Adicione imagens ao kiosque primeiro.', {error: true}); return; }
+  if (S.live.kind !== 'kiosk') S.beforeBlack = null;
+  S.live = {kind: 'kiosk'};
+  renderAll();
+  const p = liveProjector();
+  if (!p) toast('Kiosque ativado. Abra a tela do projetor para exibi-lo no telão.', {ms: 6000});
+  else keepAwake(p);
+}
+
+function startKioskHere() {
+  if (!S.kiosk.images.length) { toast('Adicione imagens ao kiosque primeiro.', {error: true}); return; }
+  const ov = $('kioskOverlay');
+  ov.hidden = false;
+  if (ov.requestFullscreen) ov.requestFullscreen().catch(() => {});
+  ov.style.setProperty('--ratio', '');
+  kioskEngine(ov, S.kiosk.images.map(i => i.data), S.kiosk.time * 1000, S.kiosk.shuffle, S.kiosk.cover ? 'cover' : 'contain', kioskKey());
+  keepAwake(window);
+  renderKiosk();
+}
+
+function stopKioskHere() {
+  const ov = $('kioskOverlay');
+  if (ov.hidden) return;
+  if (ov._kiosk) { ov._kiosk.stop(); ov._kiosk = null; }
+  ov.replaceChildren();
+  ov.hidden = true;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  try { if (window._wake) window._wake.release(); } catch { /* ok */ }
+  renderKiosk();
+}
+
+function stopKiosk() {
+  stopKioskHere();
+  if (S.live.kind === 'kiosk') { S.live = {kind: 'rest'}; renderAll(); toast('Kiosque parado. O telão está em Descanso.', {ms: 3000}); }
+  renderKiosk();
+}
+
 /* ---------- desenho (prévias e telão) ---------- */
 function style() {
   return {
@@ -727,11 +962,20 @@ function style() {
 function viewKey(view) {
   if (view.kind === 'verse') return 'v|' + view.slide.ref + '|' + view.slide.segs.map(g => g.t).join('|');
   if (view.kind === 'rest') return 'r|' + S.image.length;
+  if (view.kind === 'kiosk') return 'k|' + kioskKey();
   return view.kind;
 }
 
 function draw(root, view, st, animate) {
   const doc = root.ownerDocument;
+  if (view.kind === 'kiosk') {
+    const key = kioskKey();
+    if (root._kiosk && root._kiosk.key === key) return; // já está rodando: não reinicia o carrossel
+    kioskEngine(root, S.kiosk.images.map(i => i.data), S.kiosk.time * 1000, S.kiosk.shuffle, S.kiosk.cover ? 'cover' : 'contain', key);
+    root.dataset.content = 'k|' + key;
+    return;
+  }
+  if (root._kiosk) { root._kiosk.stop(); root._kiosk = null; }
   root.style.background = view.kind === 'verse' ? st.bg : (view.kind === 'rest' && !S.image ? REST_BG : (view.kind === 'empty' ? '#1b2a40' : '#000'));
   root.style.color = view.kind === 'verse' ? st.fg : '#fff';
   root.style.setProperty('--vn', contrast(ACCENT, st.bg) >= 3 ? ACCENT : st.fg);
@@ -826,6 +1070,8 @@ function openScreen() {
     if (!d.fullscreenElement) d.documentElement.requestFullscreen().catch(() => {});
     else d.exitFullscreen().catch(() => {});
   });
+  keepAwake(w);
+  d.addEventListener('visibilitychange', () => keepAwake(w));
   const hint = d.getElementById('hint');
   const hideHint = () => hint.classList.add('hide');
   d.addEventListener('fullscreenchange', hideHint);
@@ -979,7 +1225,7 @@ function updateUI(staged) {
   $('connText').textContent = p ? 'Telão conectado' : (maybeOpen ? 'Telão desconectado — reconecte' : 'Telão fechado');
   $('open').textContent = p ? 'Mostrar janela do telão' : (maybeOpen ? 'Reconectar telão' : 'Abrir tela do projetor');
 
-  const modeName = {rest: 'Descanso', black: 'Tela preta', verse: 'Leitura'}[S.live.kind];
+  const modeName = {rest: 'Descanso', black: 'Tela preta', verse: 'Leitura', kiosk: `Kiosque · ${S.kiosk.images.length} imagem(ns)`}[S.live.kind];
   $('mode').textContent = S.live.kind === 'verse' ? S.live.slide.ref || 'Leitura' : modeName;
   $('restore').setAttribute('aria-pressed', String(S.live.kind === 'verse'));
   $('rest').setAttribute('aria-pressed', String(S.live.kind === 'rest'));
@@ -1027,6 +1273,8 @@ function updateUI(staged) {
   $('add').textContent = editing ? `Atualizar item ${r.queueIndex + 1} da lista` : '+ Guardar na lista';
   renderQueue();
   updateAppearanceOutputs();
+  $('kioskStop').disabled = !(S.live.kind === 'kiosk' || !$('kioskOverlay').hidden);
+  $('kioskStart').textContent = S.live.kind === 'kiosk' ? 'Kiosque no telão ✓' : 'Iniciar no telão';
 }
 
 /* ---------- leitura preparada (rascunho) ---------- */
@@ -1191,6 +1439,7 @@ function settingsData() {
     numbering: $('numbering').checked,
     splitMode: $('splitMode').value,
     ratio: S.ratio,
+    kiosk: {time: S.kiosk.time, shuffle: S.kiosk.shuffle, cover: S.kiosk.cover},
     draft: {query: $('query').value, ref: $('reference').value, text: $('verseText').value, credit: $('credit').value, queueIndex: S.reading.queueIndex},
   };
 }
@@ -1227,6 +1476,11 @@ function applySettings(s) {
   if (typeof s.numbering === 'boolean') $('numbering').checked = s.numbering;
   if (s.splitMode === 'auto' || s.splitMode === 'verse') $('splitMode').value = s.splitMode;
   if (Number.isFinite(s.ratio)) S.ratio = clamp(s.ratio, 0.3, 4);
+  if (s.kiosk && typeof s.kiosk === 'object') {
+    if (Number.isFinite(Number(s.kiosk.time))) S.kiosk.time = clamp(Math.round(Number(s.kiosk.time)), 3, 60);
+    if (typeof s.kiosk.shuffle === 'boolean') S.kiosk.shuffle = s.kiosk.shuffle;
+    if (typeof s.kiosk.cover === 'boolean') S.kiosk.cover = s.kiosk.cover;
+  }
   const d = s.draft;
   if (d && typeof d === 'object') {
     $('query').value = str(d.query);
@@ -1266,6 +1520,7 @@ function loadStored() {
 
 function exportSession() {
   const data = {app: 'projecao-biblica', ...settingsData(), image: S.image};
+  data.kiosk = {...data.kiosk, images: S.kiosk.images.map(i => ({id: i.id, name: i.name, data: i.data}))};
   const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -1289,6 +1544,19 @@ async function importSession() {
     rebuild({keepIndex: false});
     saveSettings();
     if (s.image) await adoptImage(s.image); else saveImage();
+    if (s.kiosk && Array.isArray(s.kiosk.images)) {
+      const imgs = [];
+      for (const x of s.kiosk.images.slice(0, 200)) {
+        if (!x || typeof x.data !== 'string' || !x.data.startsWith('data:image/')) continue;
+        let data = x.data;
+        if (data.length > 1.5e6) { try { data = await prepareImage(data); } catch { continue; } }
+        imgs.push({id: typeof x.id === 'string' ? x.id : newKioskId(), name: str(x.name) || `imagem ${imgs.length + 1}`, data});
+      }
+      S.kiosk.images = imgs;
+      await saveKioskImages();
+    }
+    renderKiosk();
+    renderAll();
     toast('Sessão carregada.');
   } catch {
     toast('Arquivo de sessão inválido.', {error: true});
@@ -1298,6 +1566,12 @@ async function importSession() {
 /* ---------- teclado (painel e telão) ---------- */
 function onKey(e) {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
+  // Kiosque em tela cheia neste computador: só Esc sai; nenhuma outra tecla faz nada.
+  if (!$('kioskOverlay').hidden && e.currentTarget === document) {
+    if (e.key === 'Escape') stopKioskHere();
+    if (e.key !== 'Escape') e.preventDefault();
+    return;
+  }
   const inProjector = e.currentTarget !== document;
   const t = e.target;
   const tag = t && t.tagName;
@@ -1311,6 +1585,11 @@ function onKey(e) {
   if (k === 'F4') return act(() => setMode('verse'));
   if (k === 'F5' && inProjector) return e.preventDefault(); // passadores enviam F5: não recarregar o telão
   if (typing) return;
+  // Kiosque no telão: avançar/voltar/Enter/B não fazem nada (evita projetar leitura por acidente).
+  if (S.live.kind === 'kiosk' && ['PageDown', 'ArrowRight', 'ArrowDown', ' ', 'PageUp', 'ArrowLeft', 'ArrowUp', 'Enter', 'b', 'B', '.'].includes(k)) {
+    if (!onButton) e.preventDefault();
+    return;
+  }
   if (['PageDown', 'ArrowRight', 'ArrowDown'].includes(k) || (k === ' ' && !onButton)) return act(() => navigate(1));
   if (['PageUp', 'ArrowLeft', 'ArrowUp'].includes(k)) return act(() => navigate(-1));
   if (k === 'b' || k === 'B' || k === '.') return act(toggleBlack);
@@ -1362,7 +1641,7 @@ $('clearDraft').onclick = () => {
 
 /* Encerrar: apaga deste computador tudo o que o aplicativo guardou (e só isso). */
 $('wipe').onclick = () => {
-  if (!confirm('Encerrar e apagar deste computador a lista, o rascunho, a aparência e a imagem de descanso?\n\nSe quiser levar tudo para outro computador, cancele e use “Salvar sessão” antes.')) return;
+  if (!confirm('Encerrar e apagar deste computador a lista, o rascunho, a aparência, a imagem de descanso e as imagens do kiosque?\n\nSe quiser levar tudo para outro computador, cancele e use “Salvar sessão” antes.')) return;
   cancelSearch();
   onDraftEdit.cancel();
   for (const k of [KEY, KEY_IMG, KEY_OLD]) { try { localStorage.removeItem(k); } catch { /* ok */ } }
@@ -1374,6 +1653,10 @@ $('wipe').onclick = () => {
   S.projector = null;
   Object.assign(S, {image: '', queue: [], live: {kind: 'rest'}, last: null, beforeBlack: null, liveQueue: -1, ratio: 16 / 9});
   S.readings.clear();
+  stopKioskHere();
+  S.kiosk = {images: [], time: 8, shuffle: false, cover: true};
+  idb.del('kiosk').catch(() => {});
+  renderKiosk();
   S.reading = {id: S.reading.id + 1, slides: [], index: 0, queueIndex: -1};
   for (const id of ['query', 'reference', 'verseText', 'credit', 'image']) $(id).value = '';
   applyStyle(DEFAULT_STYLE);
@@ -1394,6 +1677,29 @@ $('clearQueue').onclick = () => {
     S.queue = backup; S.reading.queueIndex = prevReading; S.liveQueue = prevLive; saveSettings(); renderAll();
   }}});
 };
+$('kioskFiles').onchange = async () => {
+  const files = Array.from($('kioskFiles').files);
+  $('kioskFiles').value = '';
+  if (files.length) await addKioskBlobs(files);
+};
+$('kioskTime').addEventListener('input', () => { S.kiosk.time = Number($('kioskTime').value); renderKiosk(); renderAll(); saveSettings(); });
+$('kioskShuffle').addEventListener('change', () => { S.kiosk.shuffle = $('kioskShuffle').checked; renderAll(); saveSettings(); });
+$('kioskCover').addEventListener('change', () => { S.kiosk.cover = $('kioskCover').checked; renderAll(); saveSettings(); });
+$('kioskStart').onclick = startKioskOnScreen;
+$('kioskHere').onclick = startKioskHere;
+$('kioskStop').onclick = stopKiosk;
+$('kioskClear').onclick = () => {
+  if (!S.kiosk.images.length || !confirm('Remover todas as imagens do kiosque?')) return;
+  const backup = S.kiosk.images.slice();
+  if (S.live.kind === 'kiosk') S.live = {kind: 'rest'};
+  stopKioskHere();
+  S.kiosk.images = [];
+  saveKioskImages(); renderKiosk(); renderAll();
+  toast('Imagens do kiosque removidas.', {action: {label: 'Desfazer', fn: () => { S.kiosk.images = backup; saveKioskImages(); renderKiosk(); renderAll(); }}});
+};
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) stopKioskHere(); });
+document.addEventListener('visibilitychange', () => { if (!$('kioskOverlay').hidden) keepAwake(window); });
+
 $('export').onclick = exportSession;
 $('importBtn').onclick = () => $('import').click();
 $('import').onchange = importSession;
@@ -1446,7 +1752,7 @@ function restoreLive() {
     if (sessionStorage.getItem(KEY_OPEN) !== '1') return;
     const x = JSON.parse(sessionStorage.getItem(KEY_LIVE));
     const okSlide = sl => sl && typeof sl === 'object' && Array.isArray(sl.segs) && sl.segs.every(g => g && typeof g.t === 'string');
-    const okView = v => v && (v.kind === 'rest' || v.kind === 'black' || (v.kind === 'verse' && okSlide(v.slide)));
+    const okView = v => v && (v.kind === 'rest' || v.kind === 'black' || v.kind === 'kiosk' || (v.kind === 'verse' && okSlide(v.slide)));
     if (!x || !okView(x.live)) return;
     S.live = x.live;
     S.last = okSlide(x.last) ? x.last : null;
@@ -1458,7 +1764,9 @@ function restoreLive() {
 loadStored();
 restoreLive();
 applyRatio();
+renderKiosk();
 rebuild({keepIndex: false});
+loadKioskImages();
 if (document.fonts) {
   Promise.all(['400 20px Lato', '700 20px Lato', '900 20px Lato', '400 20px Cinzel'].map(f => document.fonts.load(f)))
     .then(() => rebuild({keepIndex: true})).catch(() => {});

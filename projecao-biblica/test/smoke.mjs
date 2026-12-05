@@ -192,6 +192,46 @@ if (shots) {
 }
 
 
+// 15. v1.3 — modo kiosque
+{
+  await page.setViewportSize({width: 1366, height: 768});
+  const tela = proj.isClosed() ? proj2 : proj;
+  // três imagens de cores diferentes
+  await page.evaluate(async () => {
+    const mk = async (cor, nome) => { const c = document.createElement('canvas'); c.width = 800; c.height = 450; const x = c.getContext('2d'); x.fillStyle = cor; x.fillRect(0, 0, 800, 450); const b = await new Promise(r => c.toBlob(r, 'image/png')); return new File([b], nome, {type: 'image/png'}); };
+    await addKioskBlobs([await mk('#c00', 'vermelho.png'), await mk('#0a0', 'verde.png'), await mk('#00c', 'azul.png')]);
+  });
+  ok(await page.evaluate(() => S.kiosk.images.length === 3), 'três imagens adicionadas ao kiosque');
+  ok((await page.textContent('#kioskCount')).includes('3 imagem'), 'contador de imagens');
+  await page.evaluate(() => { S.kiosk.time = 1; }); // acelera o teste (na interface o mínimo é 3 s)
+  await page.click('#kioskStart');
+  await page.waitForTimeout(300);
+  ok(await page.evaluate(() => S.live.kind === 'kiosk'), 'kiosque ativo no telão');
+  const srcs = new Set();
+  for (let n = 0; n < 6; n++) {
+    const src = await tela.evaluate(() => [...document.querySelectorAll('#screen img')].find(i => i.style.opacity === '1')?.src);
+    srcs.add(await page.evaluate(x => S.kiosk.images.findIndex(i => i.data === x), src));
+    await tela.waitForTimeout(700);
+  }
+  ok(srcs.size >= 3, `carrossel passa pelas imagens sozinho (${srcs.size} imagens vistas)`);
+  ok(await tela.evaluate(() => document.querySelectorAll('#screen img').length === 2), 'duas camadas para o fade');
+  await tela.keyboard.press('PageDown'); await tela.keyboard.press('Enter'); await tela.keyboard.press('ArrowRight');
+  ok(await page.evaluate(() => S.live.kind === 'kiosk'), 'passador/teclas não tiram o kiosque nem projetam leitura');
+  // recarregar mantém as imagens (IndexedDB)
+  await page.reload(); await page.waitForTimeout(600);
+  ok(await page.evaluate(() => S.kiosk.images.length === 3), 'imagens do kiosque continuam após recarregar');
+  // tela cheia neste computador + Esc
+  await page.click('#kioskHere'); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => !document.getElementById('kioskOverlay').hidden && document.querySelectorAll('#kioskOverlay img').length === 2), 'kiosque em tela cheia neste computador');
+  await page.keyboard.press('ArrowRight');
+  ok(await page.evaluate(() => !document.getElementById('kioskOverlay').hidden), 'teclas não fecham o kiosque local');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  ok(await page.evaluate(() => document.getElementById('kioskOverlay').hidden), 'Esc sai do kiosque local');
+  // sessão exportada leva as imagens
+  const exp = await page.evaluate(() => { let out; const orig = URL.createObjectURL; URL.createObjectURL = b => { out = b; return 'blob:x'; }; exportSession(); URL.createObjectURL = orig; return out.text(); });
+  ok(JSON.parse(exp).kiosk.images.length === 3, '“Salvar sessão” inclui as imagens do kiosque');
+}
+
 // 14. v1.2.1 — correções da revisão
 {
   // busca lenta não sobrescreve texto manual
@@ -242,6 +282,8 @@ if (shots) {
   await page.waitForTimeout(200);
   const left = await page.evaluate(() => ['projecao-biblica-v2', 'projecao-biblica-v2-img'].map(k => localStorage.getItem(k)));
   ok(left.every(v => v === null) && (await page.evaluate(() => S.queue.length)) === 0, 'Encerrar apaga lista, imagem e rascunho deste computador');
+  await page.waitForTimeout(200);
+  ok(await page.evaluate(async () => (await idb.get('kiosk')) === undefined && S.kiosk.images.length === 0), 'Encerrar apaga também as imagens do kiosque');
 }
 
 ok(errors.length === 0, `sem erros de JavaScript ${errors.length ? errors.join(' | ') : ''}`);

@@ -20,6 +20,13 @@ Controle de telão para leituras bíblicas. É um **arquivo HTML único**: abra
    aparência salvas continuam valendo, porque ficam guardadas no navegador.
 4. Na primeira vez que clicar em “Abrir tela do projetor”, permita pop-ups, se o Chrome pedir.
 
+## Segundo monitor (v1.3)
+- A permissão “gerenciar janelas” agora é pedida **antes** de abrir o telão. Antes, o aviso do Chrome ficava escondido atrás da
+  janela nova e ela nunca ia para o projetor. Com a permissão, a janela já abre no segundo monitor, no tamanho dele.
+- Mensagens específicas: telas em **Duplicar** (Windows + P → **Estender**), permissão negada (cadeado → Gerenciamento de janelas → Permitir)
+  e permissão concedida tarde demais (aparece o botão “Abrir telão”).
+- Teste: `node projecao-biblica/test/screens.mjs`.
+
 ## Visual novo (v1.3)
 Paleta própria, no lugar do guia de estilo anterior: **off-white** (`#f6f3ec`) de fundo, **preto** (`#161616`) para texto e
 botões escuros, **verde-oliva** (`#5a6427`) nos detalhes (rótulos, seleção, foco, telão conectado) e **terracota** (`#e07a3f`)

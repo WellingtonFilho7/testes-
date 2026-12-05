@@ -364,7 +364,8 @@ body.operator main{grid-template-columns:minmax(300px,1fr) minmax(0,2fr)}
       <p class="hint"><b>Recebeu este arquivo pelo WhatsApp?</b> Salve-o (por exemplo, na Área de Trabalho), clique nele com o botão direito → <b>Abrir com</b> → <b>Google Chrome</b>. O Microsoft Edge também funciona.</p>
       <ol class="steps hint">
         <li>No Windows, aperte <b>Windows + P</b> e escolha <b>Estender</b>.</li>
-        <li>Clique em <b>Abrir tela do projetor</b>. No Chrome ou no Edge com dois monitores, a janela vai sozinha para o projetor (na primeira vez, permita “gerenciar janelas”). Se não for, arraste-a ou use <b>Windows + Shift + seta</b>.</li>
+        <li>No Windows, aperte <b>Windows + P</b> e escolha <b>Estender</b> (em “Duplicar” o computador não enxerga o projetor como segunda tela).</li>
+        <li>Clique em <b>Abrir tela do projetor</b>. Na primeira vez o Chrome pergunta se pode <b>gerenciar janelas</b>: clique em <b>Permitir</b>. A janela abre direto no projetor; dê duplo clique nela para tela cheia. Se não for, arraste-a ou use <b>Windows + Shift + seta</b>.</li>
         <li>Dê <b>duplo clique</b> na janela do telão (ou F11) para a tela cheia e volte ao painel.</li>
         <li>Durante o culto, ligue o <b>Modo operador</b> (no topo): ele esconde as configurações e aumenta o palco. A busca, o histórico e a lista continuam à mão.</li>
         <li>Busque ou cole a leitura, confira em <b>Próximo</b> e clique em <b>Projetar</b>. Depois de projetar, “Próximo” já mostra a tela seguinte; no fim de uma leitura da lista, mostra a próxima leitura. Buscar ou editar nunca muda o telão sozinho.</li>
@@ -1323,9 +1324,48 @@ function projectorHTML() {
 
 const canTouch = w => { try { return !!w.document && w.document.readyState === 'complete'; } catch { return false; } };
 
-function openScreen() {
+/* ---------- segundo monitor ----------
+   Ordem importa: a permissão "gerenciar janelas" é pedida ANTES de abrir o telão (senão o aviso do Chrome
+   fica escondido atrás da janela nova). Com a permissão, a janela já nasce no projetor. */
+async function findProjectorScreen() {
+  if (!('getScreenDetails' in window)) return {why: 'unsupported'};
+  if (!window.screen.isExtended) return {why: 'mirror'};
+  let state = 'prompt';
+  try { state = (await navigator.permissions.query({name: 'window-management'})).state; } catch { /* navegador antigo */ }
+  if (state === 'denied') return {why: 'denied'};
+  try {
+    const det = await window.getScreenDetails();
+    const other = det.screens.find(x => x !== det.currentScreen && !x.isPrimary) || det.screens.find(x => x !== det.currentScreen);
+    return other ? {screen: other, asked: state === 'prompt'} : {why: 'mirror'};
+  } catch {
+    return {why: 'denied'};
+  }
+}
+
+const SCREEN_HELP = {
+  mirror: 'O Windows está mostrando a mesma imagem nas duas telas. Aperte Windows + P e escolha “Estender”; depois abra o telão de novo.',
+  denied: 'O navegador não tem permissão para usar o segundo monitor. Clique no cadeado ao lado do endereço → “Gerenciamento de janelas” → Permitir, e abra o telão de novo. Ou arraste a janela para o projetor (Windows + Shift + seta).',
+};
+
+async function openProjector() {
   if (liveProjector()) { S.projector.focus(); return; }
-  let w = window.open('', WIN_NAME, 'popup=yes,width=960,height=540');
+  const t0 = performance.now();
+  const found = await findProjectorScreen();
+  const sc = found.screen;
+  // Se a pessoa demorou para responder ao pedido de permissão, o clique original já "venceu" e o Chrome
+  // bloquearia o pop-up: pedimos um clique novo.
+  const active = navigator.userActivation ? navigator.userActivation.isActive : performance.now() - t0 < 4000;
+  if (sc && found.asked && !active) {
+    toast('Permissão concedida. Clique para abrir o telão no segundo monitor.', {action: {label: 'Abrir telão', fn: openProjector}, ms: 20000});
+    return;
+  }
+  const features = sc ? `popup=yes,left=${sc.availLeft},top=${sc.availTop},width=${sc.availWidth},height=${sc.availHeight}` : undefined;
+  openScreen(features, found);
+}
+
+function openScreen(features = 'popup=yes,width=960,height=540', found = null) {
+  if (liveProjector()) { S.projector.focus(); return; }
+  let w = window.open('', WIN_NAME, features);
   if (!w) { toast('O navegador bloqueou a janela do telão. Permita pop-ups para esta página e tente de novo.', {error: true, ms: 9000}); return; }
   let reopened = false;
   if (!canTouch(w)) {
@@ -1333,7 +1373,7 @@ function openScreen() {
     // Fecha e abre de novo, com o mesmo conteúdo que estava no ar (guardado nesta aba).
     reopened = true;
     try { w.close(); } catch { /* ignorado */ }
-    w = window.open('', WIN_NAME, 'popup=yes,width=960,height=540');
+    w = window.open('', WIN_NAME, features);
     if (!w || !canTouch(w)) { toast('Não foi possível reconectar. Feche a janela do telão e clique em Abrir de novo.', {error: true, ms: 9000}); return; }
   }
   const existing = !reopened && !!w.document.getElementById('screen');
@@ -1360,23 +1400,20 @@ function openScreen() {
   applyProjectorRatio();
   if (d.fonts) Promise.all(['400 20px Lato', '700 20px Lato', '400 20px Cinzel'].map(f => d.fonts.load(f))).then(() => renderAll()).catch(() => {});
   if (existing) toast('Telão reconectado com o conteúdo que estava no ar.', {ms: 6000});
-  else placeOnSecondScreen(w, reopened);
+  else placeOnSecondScreen(w, reopened, found);
 }
 
-async function placeOnSecondScreen(w, reopened = false) {
+function placeOnSecondScreen(w, reopened = false, found = null) {
   const pre = reopened ? 'Telão reaberto com o conteúdo que estava no ar. ' : 'Telão aberto. ';
-  const hintMsg = pre + 'Arraste a janela para o projetor (Windows + Shift + seta) e dê duplo clique nela para tela cheia.';
-  if (!('getScreenDetails' in window) || !window.screen.isExtended) { toast(hintMsg, {ms: 9000}); return; }
-  try {
-    const det = await window.getScreenDetails();
-    const other = det.screens.find(s => s !== det.currentScreen && !s.isPrimary) || det.screens.find(s => s !== det.currentScreen);
-    if (!other || w.closed) { toast(hintMsg, {ms: 9000}); return; }
-    w.moveTo(other.availLeft, other.availTop);
-    w.resizeTo(other.availWidth, other.availHeight);
+  const sc = found && found.screen;
+  if (sc && !w.closed) {
+    // Garante a posição (útil quando a janela já existia com outro tamanho).
+    try { w.moveTo(sc.availLeft, sc.availTop); w.resizeTo(sc.availWidth, sc.availHeight); } catch { /* ignorado */ }
     toast(pre + 'Está no segundo monitor: dê duplo clique nele (ou F11) para tela cheia.', {ms: 9000});
-  } catch {
-    toast(hintMsg, {ms: 9000});
+    return;
   }
+  const why = found && SCREEN_HELP[found.why];
+  toast(pre + (why || 'Arraste a janela para o projetor (Windows + Shift + seta) e dê duplo clique nela para tela cheia.'), {ms: why ? 15000 : 9000});
 }
 
 function applyProjectorRatio() {
@@ -1915,7 +1952,7 @@ function onKey(e) {
 }
 
 /* ---------- ligações ---------- */
-$('open').onclick = openScreen;
+$('open').onclick = openProjector;
 $('searchForm').onsubmit = lookup;
 $('send').onclick = projectStaged;
 $('prev').onclick = () => navigate(-1);

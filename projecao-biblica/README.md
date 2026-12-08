@@ -20,6 +20,19 @@ Controle de telão para leituras bíblicas. É um **arquivo HTML único**: abra
    aparência salvas continuam valendo, porque ficam guardadas no navegador.
 4. Na primeira vez que clicar em “Abrir tela do projetor”, permita pop-ups, se o Chrome pedir.
 
+## Auditoria de UX/UI (v1.4)
+
+Uma auditoria completa (critique + Web Interface Guidelines) levantou 35 itens, e todos foram corrigidos:
+
+- **Palco mais simples:** um único botão "Projetar próximo →", que projeta e avança, e "← Anterior" ao lado. O modo ativo (Leitura, Descanso, Tela preta) fica em verde, a mesma cor de "no telão".
+- **Telão fechado fica claro:** borda tracejada âmbar, "Nada na sala · ao abrir: X" e um aviso com o botão "Abrir telão" quando você projeta sem telão.
+- **Primeiro uso:** uma checklist "Para começar" aparece no lugar do preview vazio.
+- **Teclado:** PageDown/PageUp funcionam até dentro da busca. Espaço e Enter não projetam quando o foco está num botão ou numa caixa. Esc sai do campo, F3 liga e desliga a tela preta, "/" vai para a busca e as teclas 1–9 carregam itens da lista. Uma dica de teclas mostra se os atalhos estão ativos.
+- **Desfazer em vez de perder:** limpar o texto, limpar o histórico, remover imagens, restaurar a aparência e "Encerrar reunião" podem ser desfeitos pelo aviso.
+- **Avisos:** os avisos ficam no canto, têm botão ×, pausam quando o mouse está em cima, e os erros ficam até serem fechados. Leitores de tela recebem os anúncios.
+- **Acessibilidade:** o conteúdo atrás das Configurações fica inerte, o anel de foco aparece sempre, os alvos de toque no celular têm 44 px, as setas têm descrições de valor e as mensagens de erro dizem como corrigir.
+- **Desempenho:** o ajuste do tamanho da letra usa busca binária, a renderização é agrupada por quadro e as miniaturas do quiosque não são refeitas a cada tecla.
+
 ## Correções da auditoria de design (v1.3)
 Auditoria com as diretrizes de interface da Vercel e o Impeccable (nota 15/20 → sem pendências técnicas):
 - Ajuda sem passos repetidos e com a informação de internet atualizada; teclas (`kbd`) com contraste ≥ 4,5:1.

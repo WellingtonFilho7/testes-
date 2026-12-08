@@ -177,7 +177,7 @@ ok(liveAfter === liveBefore, `reconectar mantém o que estava no ar (“${liveAf
 // 13. Contraste
 await page.fill('#fg', '#2a3d5a');
 await page.$eval('#fg', e => e.dispatchEvent(new Event('input')));
-ok((await page.textContent('#contrast')).includes('Contraste baixo'), 'aviso de contraste baixo');
+ok((await page.textContent('#contrast')).includes('ontraste baixo'), 'aviso de contraste baixo');
 
 if (shots) {
   await page.fill('#fg', '#ffffff'); await page.$eval('#fg', e => e.dispatchEvent(new Event('input')));
@@ -207,7 +207,7 @@ if (shots) {
     await addKioskBlobs([await mk('#c00', 'vermelho.png'), await mk('#0a0', 'verde.png'), await mk('#00c', 'azul.png')]);
   });
   ok(await page.evaluate(() => S.kiosk.images.length === 3), 'três imagens adicionadas ao kiosque');
-  ok((await page.textContent('#kioskCount')).includes('3 imagem'), 'contador de imagens');
+  ok((await page.textContent('#kioskCount')).includes('3 imagens'), 'contador de imagens');
   await page.evaluate(() => { S.kiosk.time = 1; }); // acelera o teste (na interface o mínimo é 3 s)
   await page.click('#kioskStart');
   await page.waitForTimeout(300);
@@ -290,7 +290,7 @@ if (shots) {
   await page.evaluate(() => document.getElementById('settingsBtn').click());
   await page.waitForTimeout(450);
   ok(await vis('font') && await vis('offlineDownload') && await vis('wipe'), 'Configurações mostram Aparência, Bíblia offline e Sessão');
-  ok(await vis('send') && await vis('next') && await vis('previewLive'), 'palco continua visível com as configurações abertas');
+  ok(await vis('send') && await vis('prev') && await vis('previewLive'), 'palco continua visível com as configurações abertas');
   ok(await page.evaluate(() => document.getElementById('settingsBtn').getAttribute('aria-expanded') === 'true'), 'botão de configurações indica aberto');
   await page.keyboard.press('Escape'); await page.waitForTimeout(450);
   ok(!(await vis('font')) && await page.evaluate(() => document.activeElement.id === 'settingsBtn'), 'Esc fecha as configurações e devolve o foco');
@@ -348,7 +348,7 @@ if (shots) {
   // arquivo inválido
   await page.setInputFiles('#bibleImport', {name: 'ruim.json', mimeType: 'application/json', buffer: Buffer.from('{"oi":1}')});
   await page.waitForTimeout(300);
-  ok((await page.textContent('#toast')).includes('Não consegui ler'), 'arquivo inválido: mensagem clara');
+  ok((await page.textContent('#toast')).includes('Não foi possível ler'), 'arquivo inválido: mensagem clara');
   await context.unroute('https://api.midvash.com/**');
   await mockApi(context);
 }
@@ -388,12 +388,12 @@ if (shots) {
   await page.click('.queueitem:nth-child(1) .title');
   const seq = [];
   await page.click('#send'); seq.push(await page.evaluate(() => S.live.slide.segs[0].t));
-  await page.click('#next'); seq.push(await page.evaluate(() => S.live.slide.segs[0].t));
+  await page.click('#send'); seq.push(await page.evaluate(() => S.live.slide.segs[0].t));
   ok((await page.textContent('#nextInfo')).includes('Leitura B'), 'no fim da leitura A, Próximo já mostra a leitura B');
-  await page.click('#next'); seq.push(await page.evaluate(() => S.live.slide.segs[0].t));
+  await page.click('#send'); seq.push(await page.evaluate(() => S.live.slide.segs[0].t));
   await page.click('#prev'); seq.push(await page.evaluate(() => S.live.slide.segs[0].t));
   await page.click('#prev'); seq.push(await page.evaluate(() => S.live.slide.segs[0].t));
-  await page.click('#next'); seq.push(await page.evaluate(() => S.live.slide.segs[0].t));
+  await page.click('#send'); seq.push(await page.evaluate(() => S.live.slide.segs[0].t));
   ok(seq.join(' > ') === 'A um > A dois > B um > A dois > A um > A dois', `sequência pela lista: ${seq.join(' > ')}`);
   await page.selectOption('#splitMode', 'auto');
 
@@ -413,7 +413,8 @@ if (shots) {
 {
   ok(await page.evaluate(() => ['previewNext', 'previewLive'].every(id => document.getElementById(id).getAttribute('role') === 'img')), 'prévias expostas ao leitor de tela (role=img)');
   await page.evaluate(() => toast('Erro de teste', {error: true}));
-  ok(await page.evaluate(() => document.getElementById('toast').getAttribute('role') === 'alert'), 'mensagem de erro anunciada como alerta');
+  await page.waitForTimeout(150);
+  ok(await page.evaluate(() => document.getElementById('alertRegion').textContent === 'Erro de teste'), 'mensagem de erro anunciada como alerta');
   await page.waitForTimeout(400);
   ok(await page.evaluate(() => getComputedStyle(document.getElementById('toast')).opacity === '1'), 'aviso aparece com transição');
   await page.reload(); await page.waitForTimeout(300);
@@ -423,6 +424,58 @@ if (shots) {
   ok(await page.evaluate(() => document.activeElement.id === 'stage'), 'atalho leva o foco ao palco');
   ok(await page.evaluate(() => !document.querySelector('.queueitem .icon, .thumb .icon') || document.querySelector('.queueitem .icon svg, .thumb .icon svg')), 'botões de ícone usam SVG');
   ok(await page.evaluate(() => [...document.querySelectorAll('.steps li')].filter(li => li.textContent.includes('Windows + P')).length === 1), 'ajuda sem passos repetidos');
+}
+
+// 19. Auditoria de UX (v1.4): telão fechado, passador, teclas, desfazer, gaveta
+{
+  await context.unroute('https://api.midvash.com/**');
+  await mockApi(context);
+  ok(await page.evaluate(() => !document.getElementById('onboard').hidden), 'primeiro uso mostra o passo a passo em “Próximo”');
+  ok(await page.evaluate(() => document.querySelector('.mon.live').classList.contains('off') && document.getElementById('liveTagText').textContent === 'Telão fechado'), 'telão fechado não aparece como “No telão”');
+  await page.fill('#query', 'Salmos 119:1-12'); await page.press('#query', 'Enter');
+  await page.waitForFunction(() => !document.getElementById('search').disabled && S.reading.slides.length > 1);
+  ok(await page.evaluate(() => document.activeElement.id === 'stage'), 'depois de buscar com Enter, o foco vai para o palco');
+  await page.keyboard.press('PageDown');
+  ok(await page.evaluate(() => S.live.kind === 'verse' && S.live.slide.idx === 0), 'passador projeta logo depois da busca');
+  ok(/fechado/.test(await page.textContent('#toast')), 'projetar com o telão fechado avisa e oferece abrir');
+  await page.focus('#query');
+  await page.keyboard.press('PageDown');
+  ok(await page.evaluate(() => S.live.kind === 'verse' && S.live.slide.idx === 1), 'PageDown do passador funciona mesmo com o cursor na busca');
+  await page.evaluate(() => reveal('#numbering'));
+  await page.focus('#numbering');
+  const liveKey = await page.evaluate(() => JSON.stringify(S.live));
+  await page.keyboard.press(' ');
+  ok(await page.evaluate(k => JSON.stringify(S.live) === k && !document.getElementById('numbering').checked, liveKey), 'Espaço numa caixa de seleção marca a caixa e não projeta');
+  await page.keyboard.press(' ');
+  await page.focus('#query'); await page.keyboard.press('Escape');
+  ok(await page.evaluate(() => document.activeElement.id === 'stage'), 'Esc num campo devolve o passador (foco no palco)');
+  await page.keyboard.press('Escape');
+  ok(await page.evaluate(() => S.live.kind === 'black'), 'Esc fora dos campos deixa a tela preta');
+  await page.keyboard.press('F3');
+  ok(await page.evaluate(() => S.live.kind === 'verse'), 'F3 liga e desliga a tela preta (como B)');
+  await page.keyboard.press('/');
+  ok(await page.evaluate(() => document.activeElement.id === 'query'), '“/” vai para a busca');
+  await page.keyboard.press('Escape');
+  await page.click('#add');
+  await page.click('#clearDraft');
+  ok(await page.evaluate(() => !document.getElementById('verseText').value), 'Limpar texto esvazia o texto');
+  await page.click('#toast .link');
+  ok(await page.evaluate(() => document.getElementById('verseText').value.length > 0), 'Limpar texto tem Desfazer');
+  await page.evaluate(() => { document.getElementById('verseText').value = ''; document.getElementById('verseText').dispatchEvent(new Event('input')); });
+  await page.waitForTimeout(300);
+  await page.evaluate(() => $('stage').focus());
+  await page.keyboard.press('1');
+  ok(await page.evaluate(() => S.reading.queueIndex === 0 && document.getElementById('reference').value === S.queue[0].ref), 'tecla 1 prepara o primeiro item da lista');
+  await page.evaluate(() => document.getElementById('settingsBtn').click()); await page.waitForTimeout(450);
+  ok(await page.evaluate(() => document.querySelector('.col.work').inert), 'com Configurações aberta, a coluna escondida sai da ordem do Tab');
+  ok(await page.evaluate(() => Number(getComputedStyle($('toast')).zIndex) > Number(getComputedStyle($('settings')).zIndex)), 'avisos aparecem por cima de Configurações');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  ok(await page.evaluate(() => !document.querySelector('.col.work').inert), 'ao fechar, a coluna volta ao normal');
+  await page.click('#endMeeting');
+  ok(await page.evaluate(() => S.queue.length === 0 && S.live.kind === 'rest' && !document.getElementById('verseText').value), 'Encerrar reunião limpa lista e texto e põe Descanso');
+  ok(await page.evaluate(async () => (await idb.bcount('nva')) > 0), 'Encerrar reunião mantém a Bíblia offline');
+  await page.click('#toast .link');
+  ok(await page.evaluate(() => S.queue.length === 1), 'Encerrar reunião tem Desfazer');
 }
 
 ok(errors.length === 0, `sem erros de JavaScript ${errors.length ? errors.join(' | ') : ''}`);

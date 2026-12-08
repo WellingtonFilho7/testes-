@@ -16,7 +16,7 @@ async function run(label, init, expFeat, expToast) {
   await p.evaluate(() => { window.__opened = []; const o = window.open; window.open = (u,n,f) => { window.__opened.push(f); return o.call(window,u,n,f); }; });
   await p.click('#open'); await p.waitForTimeout(600);
   const feat = await p.evaluate(() => window.__opened.join(' ; ')), msg = await p.textContent('#toast');
-  const good = feat.includes(expFeat) && msg.includes(expToast) && !errs.length;
+  const good = feat.includes(expFeat) && msg.replace(/\u00a0/g, ' ').includes(expToast) && !errs.length;
   if (!good) fails++;
   console.log(`${good ? '✔' : '✘'} ${label}: ${msg}`);
   await c.close();

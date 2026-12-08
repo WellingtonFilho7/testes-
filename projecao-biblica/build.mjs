@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const fonts = [
+  ['Atkinson Hyperlegible Next', '200 800', 'atkinson-hyperlegible-next-latin-wght-normal.woff2'],
   ['Lato', 400, 'lato-latin-400-normal.woff2'],
   ['Lato', 700, 'lato-latin-700-normal.woff2'],
   ['Lato', 900, 'lato-latin-900-normal.woff2'],
@@ -24,7 +25,7 @@ writeFileSync(join(root, 'dist/projecao-biblica-bdj.html'), out);
 console.log(`dist/projecao-biblica-bdj.html — ${(out.length / 1024).toFixed(0)} KB`);
 
 // Versão leve para colar/anexar em chats: fontes do Google Fonts (precisa de internet para as fontes).
-const light = src.replace('/*FONTS*/', () => "@import url('https://fonts.googleapis.com/css2?family=Cinzel&family=Lato:wght@400;700;900&display=swap');");
+const light = src.replace('/*FONTS*/', () => "@import url('https://fonts.googleapis.com/css2?family=Cinzel&family=Atkinson+Hyperlegible+Next:wght@400..700&family=Lato:wght@400;700;900&display=swap');");
 writeFileSync(join(root, 'dist/projecao-biblica-para-colar.html'), light);
 console.log(`dist/projecao-biblica-para-colar.html — ${(light.length / 1024).toFixed(0)} KB`);
 

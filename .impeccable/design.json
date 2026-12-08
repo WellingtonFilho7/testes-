@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T22:00:00Z",
+  "title": "Design System: Projeção bíblica",
+  "extensions": {
+    "shadows": [
+      {"name": "control", "value": "0 1px 2px rgba(24,24,27,.06)", "purpose": "Resting buttons, selected segments, controls panel."},
+      {"name": "pop", "value": "0 12px 32px -8px rgba(24,24,27,.22),0 2px 6px rgba(24,24,27,.06)", "purpose": "Drawer and toast."},
+      {"name": "monitor", "value": "0 8px 24px -10px rgba(0,0,0,.35)", "purpose": "Preview frames."}
+    ],
+    "motion": [
+      {"name": "ease-out", "value": "cubic-bezier(.22,1,.36,1)", "purpose": "Drawer, toast, disclosure chevron."}
+    ],
+    "breakpoints": [
+      {"name": "stack", "value": "900px"},
+      {"name": "compact-top", "value": "620px"}
+    ]
+  },
+  "components": [
+    {"name": "Primary Button", "kind": "button", "refersTo": "button-primary", "description": "Projetar próximo; one per area.",
+     "html": "<button class=\"ds-btn-primary\">Projetar próximo →</button>",
+     "css": ".ds-btn-primary{background:#4f5bd5;color:#fff;border:0;border-radius:8px;min-height:52px;padding:0 24px;font-weight:600;font-size:1rem;box-shadow:0 1px 2px rgba(24,24,27,.12);cursor:pointer}.ds-btn-primary:hover{background:#4450c4}.ds-btn-primary:focus-visible{outline:2px solid #4f5bd5;outline-offset:2px}"},
+    {"name": "Secondary Button", "kind": "button", "refersTo": "button-secondary", "description": "Default action.",
+     "html": "<button class=\"ds-btn\">Guardar na lista</button>",
+     "css": ".ds-btn{background:#fff;color:#18181b;border:1px solid #e4e4e7;border-radius:8px;min-height:38px;padding:0 13px;font-weight:550;box-shadow:0 1px 2px rgba(24,24,27,.06);cursor:pointer}.ds-btn:hover{background:#f4f4f5;border-color:#a1a1aa}.ds-btn:focus-visible{outline:2px solid #4f5bd5;outline-offset:2px}"},
+    {"name": "Segmented Modes", "kind": "custom", "refersTo": "mode-active", "description": "What the telão shows; active mode in live green.",
+     "html": "<div class=\"ds-seg\"><button>Leitura</button><button aria-pressed=\"true\">Descanso</button><button>Tela preta</button></div>",
+     "css": ".ds-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;background:#f4f4f5;border-radius:8px}.ds-seg button{border:1px solid transparent;background:none;border-radius:6px;min-height:40px;color:#5f5f69;font-weight:550;cursor:pointer}.ds-seg button:hover{background:#fff;color:#18181b}.ds-seg button[aria-pressed=true]{background:#fff;color:#167a3e;border-color:#22a05a;box-shadow:0 1px 2px rgba(24,24,27,.06)}"},
+    {"name": "Text Input", "kind": "input", "refersTo": "input", "description": "Search and form fields.",
+     "html": "<input class=\"ds-input\" placeholder=\"Ex.: João 3:16-18\">",
+     "css": ".ds-input{background:#fff;color:#18181b;border:1px solid #a1a1aa;border-radius:8px;min-height:40px;padding:0 13px;font-size:15px}.ds-input:focus{outline:none;border-color:#4f5bd5;box-shadow:0 0 0 3px #eef0fd}"},
+    {"name": "Status Badge", "kind": "chip", "description": "Telão connection state in the top bar.",
+     "html": "<span class=\"ds-badge\"><i></i>Telão conectado</span>",
+     "css": ".ds-badge{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:99px;background:#e8f6ee;color:#167a3e;font-size:.82rem;font-weight:550}.ds-badge i{width:8px;height:8px;border-radius:50%;background:#22a05a}"}
+  ],
+  "narrative": {
+    "northStar": "The Quiet Console",
+    "overview": "Category-standard operator console at ProPresenter and Linear craft: live screen largest, one indigo action, green only for what the room sees.",
+    "keyCharacteristics": ["Full-height app shell", "Light default, matched dark theme", "Segmented controls for tabs and modes", "Hairline structure, small structural shadows"],
+    "rules": [{"name": "One meaning per hue", "body": "Indigo acts and selects, green is live, amber needs attention, red is an error.", "section": "colors"}],
+    "dos": ["Do keep one filled indigo button per area", "Do define every color for both themes"],
+    "donts": ["Don't use red except for errors", "Don't theme the projected screen from the operator theme"]
+  }
+}

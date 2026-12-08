@@ -8,7 +8,7 @@ Controle de telão para leituras bíblicas. É um **arquivo HTML único**: abra
 | `dist/projecao-biblica-bdj.html` | **O arquivo para usar** (fontes embutidas; a busca funciona sem internet com a Bíblia offline) |
 | `dist/projecao-biblica-para-colar.html` | Mesmo código, leve, para anexar ou colar em chats (fontes vêm da internet) |
 | `src/index.html` | Código-fonte legível (é ele que se edita) |
-| `src/fonts/` | Lato e Cinzel (SIL Open Font License 1.1) |
+| `src/fonts/` | Atkinson Hyperlegible Next, Lato e Cinzel (SIL Open Font License 1.1) |
 | `build.mjs` | Gera o `dist/` a partir do `src/`: `node projecao-biblica/build.mjs` |
 | `test/smoke.mjs` | Teste de ponta a ponta com a API simulada: `node projecao-biblica/test/smoke.mjs` |
 | `legacy/` | A versão 1.1 original, para comparação |
@@ -19,6 +19,15 @@ Controle de telão para leituras bíblicas. É um **arquivo HTML único**: abra
 3. Se o arquivo chegar com outro nome, como `projecao-biblica-bdj (1).html`, não tem problema: a lista e a
    aparência salvas continuam valendo, porque ficam guardadas no navegador.
 4. Na primeira vez que clicar em “Abrir tela do projetor”, permita pop-ups, se o Chrome pedir.
+
+## Visual novo (v1.5): modo claro e escuro
+
+- **Layout de aplicativo**, no padrão de ProPresenter e Linear: barra superior fina, coluna de preparação à esquerda e palco à direita, cada um com rolagem própria. O "No telão" é a maior imagem da tela, e o "Próximo" fica ao lado.
+- **Modo claro (padrão) e escuro**: o botão de sol/lua no topo alterna e a escolha fica salva neste computador. O telão não muda.
+- **Controles segmentados** para as abas (Leitura, Lista, Quiosque) e para o que o telão mostra (Leitura, Descanso, Tela preta, com o modo ativo em verde).
+- **Fonte Atkinson Hyperlegible Next**, feita para leitura rápida, embutida no arquivo (SIL OFL).
+- Cores com um papel cada: índigo para ação e seleção, verde para o que está no telão, âmbar para atenção e vermelho só para erro.
+- O sistema visual está registrado em `DESIGN.md`, na raiz do repositório.
 
 ## Auditoria de UX/UI (v1.4)
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Toast } from './components/ui';
 import { Icon } from './components/Icon';
+import { ThemeToggle, useEffectiveTheme } from './components/ThemeToggle';
 import { today } from './core/dates';
 import { dueCards } from './core/planActions';
 import { checkReminders } from './core/reminders';
@@ -35,11 +36,15 @@ export function App() {
   const ps = pack ? s.packs[pack.id] : undefined;
   const configured = !!ps?.profile;
 
+  const effectiveTheme = useEffectiveTheme();
   useEffect(() => {
     const root = document.documentElement;
     if (s.settings.theme === 'system') delete root.dataset.theme;
     else root.dataset.theme = s.settings.theme;
-  }, [s.settings.theme]);
+    // cor da barra do navegador acompanha o tema escolhido
+    const color = effectiveTheme === 'dark' ? '#0d1320' : '#f3f5f9';
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', color));
+  }, [s.settings.theme, effectiveTheme]);
 
   useEffect(() => {
     if (pack) document.documentElement.lang = 'pt-BR';
@@ -76,6 +81,7 @@ export function App() {
             </span>
             Trilha de Idiomas
           </span>
+          <ThemeToggle />
         </header>
         <main id="main">
           <Onboarding />
@@ -136,6 +142,7 @@ export function App() {
             <span className="muted small"> {pack!.exam.name}</span>
           </span>
         </span>
+        <ThemeToggle />
         {NAV.filter((n) => !n.primary).map((n) => (
           <button key={n.path} className={`btn btn-ghost icon-only ${r0 === n.path ? 'active' : ''}`} onClick={() => navigate(`/${n.path}`)} aria-label={n.label} aria-current={r0 === n.path ? 'page' : undefined}>
             <Icon name={n.icon} size={22} />
@@ -166,6 +173,7 @@ export function App() {
             </button>
           );
         })}
+        <ThemeToggle withLabel />
       </nav>
       <main id="main" className="main">
         {page}

@@ -2489,6 +2489,25 @@ button.station-dot:hover {
   }
 }
 
+/* ---------- alternância de tema ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.topbar .icon-only,
+.theme-toggle.icon-only {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 12px;
+}
+@media (max-width: 800px) {
+  .sidebar .theme-toggle {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

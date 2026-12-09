@@ -13,10 +13,11 @@ import {
 } from '../core/exercises';
 import { nextLesson } from '../core/planActions';
 import { recordActivity, saveExamAttempt } from '../core/store';
-import { SKILL_ICONS, type Skill } from '../core/types';
+import { type Skill } from '../core/types';
 import { navigate } from '../router';
 import { ExamBlurb } from './Onboarding';
 import { ResultScreen, useActive } from './common';
+import { Icon, SkillIcon } from '../components/Icon';
 
 type Mode = 'vocabulario' | 'gramatica' | 'leitura' | 'audicao' | 'pronuncia' | 'simulado';
 
@@ -150,7 +151,7 @@ export function PracticePage({ mode }: { mode?: string }) {
       <div className="mode-grid">
         {MODES.map((m) => (
           <button key={m.id} className={`mode-card skill-${m.skill}`} onClick={() => startMode(m.id)}>
-            <span className="mode-icon">{SKILL_ICONS[m.skill]}</span>
+            <span className={`mode-icon skill-${m.skill}`}><SkillIcon skill={m.skill} size={22} /></span>
             <strong>{m.title}</strong>
             <span className="muted small">{m.desc}</span>
           </button>
@@ -192,7 +193,7 @@ export function PracticePage({ mode }: { mode?: string }) {
         )}
       </Card>
 
-      <Card title="🌍 Atividades práticas">
+      <Card title="Atividades práticas">
         <p className="muted">Tarefas do mundo real para usar o idioma fora do app. Marque como feitas para registrar o progresso.</p>
         <ul className="lesson-list">
           {practicals.map(({ level: l, unit: u, p }) => {
@@ -201,7 +202,7 @@ export function PracticePage({ mode }: { mode?: string }) {
             return (
               <li key={id} className={`lesson-row ${done ? 'done' : ''}`}>
                 <span className="lesson-icon skill-pratica" aria-hidden>
-                  {done ? '✔' : SKILL_ICONS[p.skill]}
+                  {done ? <Icon name="check" /> : <SkillIcon skill={p.skill} />}
                 </span>
                 <span className="lesson-info">
                   <strong>{p.title}</strong>

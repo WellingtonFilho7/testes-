@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { speak, ttsSupported } from '../core/speech';
 import type { LanguagePack } from '../core/types';
+import { Icon } from './Icon';
 
 /** Renderiza **negrito** simples. */
 export function Rich({ text }: { text: string }) {
@@ -67,11 +68,11 @@ export function SpeakButton({ pack, text, label = 'Ouvir', size = 'md', auto = f
   return (
     <span className="speak-group">
       <button type="button" className={`btn btn-icon speak ${size} ${playing ? 'playing' : ''}`} onClick={() => play()} aria-label={`${label}: ${text}`} title={label}>
-        🔊
+        <Icon name="speaker" size={size === 'lg' ? 26 : size === 'sm' ? 16 : 20} />
       </button>
       {size === 'lg' && (
         <button type="button" className="btn btn-ghost small" onClick={() => play(0.6)} title="Ouvir devagar">
-          🐢 devagar
+          <Icon name="slow" size={18} /> Devagar
         </button>
       )}
     </span>
@@ -149,7 +150,7 @@ export function Toast({ message, onClose }: { message: string; onClose: () => vo
     <div className="toast" role="status">
       <span>{message}</span>
       <button className="btn btn-ghost small" onClick={onClose} aria-label="Fechar">
-        ✕
+        <Icon name="close" size={18} />
       </button>
     </div>
   );

@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Card, ProgressBar } from '../components/ui';
 import { formatDate, today } from '../core/dates';
 import { buildLessons, findLesson, levelIndex } from '../core/lessons';
-import { replan } from '../core/planActions';
+import { nextLesson, replan } from '../core/planActions';
+import { Journey, levelGlyph } from '../components/Journey';
+import { Icon } from '../components/Icon';
 import { FEASIBILITY_TEXT } from '../core/planner';
 import { navigate } from '../router';
 import { useActive } from './common';
@@ -14,74 +16,83 @@ export function PathPage() {
   const lessons = buildLessons(pack);
   const a = levelIndex(pack, pr.startLevel);
   const b = levelIndex(pack, pr.targetLevel);
-  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const next = nextLesson(pack, ps);
+  const currentId = next?.levelId ?? pr.targetLevel;
+  const [sel, setSel] = useState(currentId);
+  const i = levelIndex(pack, sel);
+  const lv = pack.levels[i];
+  const ls = lessons.filter((l) => l.levelId === lv.id);
+  const done = ls.filter((l) => ps.lessons[l.id]).length;
+  const inRange = i >= a && i <= b;
 
   return (
     <div className="page">
       <header className="page-head">
         <div>
-          <h1>Trilha {pack.exam.name}</h1>
-          <p className="muted">Siga a ordem recomendada: cada unidade combina vocabulário, gramática, escuta, pronúncia, leitura, escrita, prática e um checkpoint no estilo da prova.</p>
+          <h1>Sua trilha até o {pack.exam.name}</h1>
+          <p className="muted">Cada estação é um nível da prova. Toque numa estação para ver as unidades e as lições.</p>
         </div>
       </header>
-      {pack.levels.map((lv, i) => {
-        const ls = lessons.filter((l) => l.levelId === lv.id);
-        const done = ls.filter((l) => ps.lessons[l.id]).length;
-        const inRange = i >= a && i <= b;
-        const isOpen = open[lv.id] ?? inRange;
-        return (
-          <section key={lv.id} className={`level-section ${inRange ? '' : 'out-of-range'}`}>
-            <button className="level-header" onClick={() => setOpen({ ...open, [lv.id]: !isOpen })} aria-expanded={isOpen}>
-              <span className="level-name">{lv.name}</span>
-              <span className="badge">{lv.cefr}</span>
-              {!inRange && <span className="badge muted-badge">{i < a ? 'revisão opcional' : 'além da meta'}</span>}
-              <span className="level-progress">
-                <ProgressBar value={done / ls.length} label={`Progresso ${lv.name}`} tone={done === ls.length ? 'good' : 'accent'} />
-                <span className="small muted">
-                  {done}/{ls.length}
-                </span>
+
+      <Journey pack={pack} ps={ps} currentLevelId={currentId} selectedLevelId={sel} onSelect={setSel} />
+
+      <section className={`level-section ${inRange ? '' : 'out-of-range'}`} aria-labelledby="lv-title">
+        <div className="level-intro">
+          <div className="level-glyph target" aria-hidden>
+            {levelGlyph(lv).glyph}
+          </div>
+          <div className="grow">
+            <h2 id="lv-title">
+              {lv.name} <span className="badge">{lv.cefr}</span>
+              {!inRange && <span className="badge muted-badge">{i < a ? 'revisão opcional' : 'além da sua meta'}</span>}
+            </h2>
+            <p>{lv.description}</p>
+            <div className="level-progress">
+              <ProgressBar value={done / ls.length} label={`Progresso em ${lv.name}`} tone={done === ls.length ? 'good' : 'accent'} />
+              <span className="small muted">
+                {done} de {ls.length} lições
               </span>
-              <span aria-hidden>{isOpen ? '▾' : '▸'}</span>
-            </button>
-            {isOpen && (
-              <div className="level-body">
-                <p>{lv.description}</p>
-                <p className="muted small">📌 {lv.examInfo}</p>
-                <details>
-                  <summary>Ao concluir este nível você conseguirá…</summary>
-                  <ul>
-                    {lv.canDo.map((c) => (
-                      <li key={c}>{c}</li>
-                    ))}
-                  </ul>
-                </details>
-                {lv.units.map((u) => {
-                  const ul = ls.filter((l) => l.unitId === u.id);
-                  const ud = ul.filter((l) => ps.lessons[l.id]).length;
-                  return (
-                    <div key={u.id} className="unit">
-                      <div className="unit-head">
-                        <div>
-                          <h3>{u.title}</h3>
-                          <p className="muted small">{u.subtitle}</p>
-                        </div>
-                        <span className="small muted">
-                          {ud}/{ul.length}
-                        </span>
-                      </div>
-                      <ul className="lesson-list">
-                        {ul.map((l) => (
-                          <LessonRow key={l.id} lesson={l} done={!!ps.lessons[l.id]} />
-                        ))}
-                      </ul>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        );
-      })}
+            </div>
+          </div>
+        </div>
+        <p className="muted small exam-note">
+          <Icon name="exame" size={16} /> <span>{lv.examInfo}</span>
+        </p>
+        <details className="can-do">
+          <summary>Ao concluir este nível, você vai conseguir…</summary>
+          <ul>
+            {lv.canDo.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+        </details>
+        {lv.units.map((u, ui) => {
+          const ul = ls.filter((l) => l.unitId === u.id);
+          const ud = ul.filter((l) => ps.lessons[l.id]).length;
+          const hasNext = next?.unitId === u.id;
+          return (
+            <details key={u.id} className={`unit ${ud === ul.length ? 'unit-done' : ''}`} open={hasNext || undefined}>
+              <summary className="unit-head">
+                <span className="unit-num" aria-hidden>
+                  {ud === ul.length ? <Icon name="check" size={18} /> : ui + 1}
+                </span>
+                <span className="grow">
+                  <strong>{u.title}</strong>
+                  <span className="muted small block">{u.subtitle}</span>
+                </span>
+                <span className="small muted">
+                  {ud}/{ul.length}
+                </span>
+              </summary>
+              <ul className="lesson-list">
+                {ul.map((l) => (
+                  <LessonRow key={l.id} lesson={l} done={!!ps.lessons[l.id]} showLevel={false} />
+                ))}
+              </ul>
+            </details>
+          );
+        })}
+      </section>
     </div>
   );
 }
@@ -118,7 +129,7 @@ export function PlanPage() {
         </div>
         <div className="row">
           <button className="btn btn-secondary" onClick={() => replan(pack)}>
-            ↻ Replanejar a partir de hoje
+            <Icon name="refresh" size={18} /> Replanejar a partir de hoje
           </button>
           <button className="btn btn-ghost" onClick={() => navigate('/metas')}>
             Ajustar metas
@@ -141,18 +152,18 @@ export function PlanPage() {
                   <div className="pd-date">
                     <strong>{formatDate(d.date, { weekday: 'short', day: '2-digit' })}</strong>
                     <span className="small">
-                      {status === 'done' ? '✔ feito' : status === 'late' ? '⚠ atrasado' : status === 'today' ? 'hoje' : status === 'review' ? 'simulado' : ''}
+                      {status === 'done' ? 'feito' : status === 'late' ? 'atrasado' : status === 'today' ? 'hoje' : status === 'review' ? 'simulado' : ''}
                     </span>
                   </div>
                   <div className="pd-lessons">
                     {d.review ? (
                       <button className="link" onClick={() => navigate('/treino/simulado')}>
-                        🎯 Simulado cronometrado + revisão de erros
+                        <Icon name="exame" size={16} /> Simulado cronometrado e revisão de erros
                       </button>
                     ) : (
                       ls.map((l) => (
                         <button key={l!.id} className={`link ${ps.lessons[l!.id] ? 'done' : ''}`} onClick={() => navigate(`/licao/${encodeURIComponent(l!.id)}`)}>
-                          {ps.lessons[l!.id] ? '✔ ' : ''}
+                          {ps.lessons[l!.id] ? <Icon name="check" size={14} label="feita" /> : null}
                           {l!.title}
                         </button>
                       ))

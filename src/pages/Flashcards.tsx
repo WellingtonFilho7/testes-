@@ -8,6 +8,7 @@ import { cardStages } from '../core/stats';
 import { addCards, getState, reviewCard, updateSettings, useAppState } from '../core/store';
 import { navigate } from '../router';
 import { useActive } from './common';
+import { Icon } from '../components/Icon';
 
 export function FlashcardsPage() {
   const { pack, ps } = useActive();
@@ -63,9 +64,9 @@ export function FlashcardsPage() {
       <div className="page narrow">
         <div className="runner-top">
           <button className="btn btn-ghost" onClick={() => setQueue(null)} aria-label="Encerrar revisão">
-            ✕
+            <Icon name="close" size={22} />
           </button>
-          <div className="runner-title">Revisão · {queue.length} restante(s)</div>
+          <div className="runner-title">Revisão: faltam {queue.length}</div>
         </div>
         <div className={`flashcard ${revealed ? 'revealed' : ''}`}>
           <div className="fc-front">
@@ -138,7 +139,7 @@ export function FlashcardsPage() {
         <>
           {queue && !currentId && (
             <div className="info-box">
-              🎉 Sessão concluída: {done} cartão(ões) revisado(s). Volte amanhã para a próxima rodada!
+              Sessão concluída: {done} cartão(ões) revisado(s). Volte amanhã para a próxima rodada!
             </div>
           )}
           <Card title="Hoje">
@@ -155,7 +156,7 @@ export function FlashcardsPage() {
             </div>
             <div className="row">
               <button className="btn btn-primary" disabled={!due.length && !fresh.length} onClick={start}>
-                {due.length || fresh.length ? 'Começar revisão' : 'Tudo em dia ✔'}
+                {due.length || fresh.length ? 'Começar revisão' : 'Tudo em dia'}
               </button>
               <label className="toggle">
                 <input type="checkbox" checked={settings.reverseCards} onChange={(e) => updateSettings({ reverseCards: e.target.checked })} />
@@ -187,7 +188,7 @@ export function FlashcardsPage() {
                 const missing = ids.filter((id) => !getState().packs[pack.id]?.cards[id]).length;
                 return (
                   <button key={l.id} className="chip" disabled={!missing} onClick={() => addCards(pack.id, ids)}>
-                    {l.name} {missing ? `(+${missing})` : '✔'}
+                    {l.name} {missing ? `(+${missing})` : <Icon name="check" size={14} label="todas adicionadas" />}
                   </button>
                 );
               })}

@@ -3,8 +3,9 @@ import { BarChart, HBars, Heatmap, LineChart } from '../components/charts';
 import { Card, Stat } from '../components/ui';
 import { addDays, formatDate, today, weekday } from '../core/dates';
 import { bestStreak, cardStages, dailyMinutesSeries, levelProgress, readiness, skillAccuracy, streak, totalXp } from '../core/stats';
-import { SKILL_ICONS, SKILL_LABELS, SKILLS } from '../core/types';
+import { SKILL_LABELS, SKILLS } from '../core/types';
 import { useActive } from './common';
+import { Icon, SkillIcon } from '../components/Icon';
 
 export function ProgressPage() {
   const { pack, ps } = useActive();
@@ -43,7 +44,7 @@ export function ProgressPage() {
 
       <div className="stat-grid">
         <Stat label="XP total" value={totalXp(ps)} />
-        <Stat label="sequência atual" value={`🔥 ${streak(ps)}`} sub={`recorde: ${bestStreak(ps)} dias`} />
+        <Stat label="sequência atual" value={<><Icon name="flame" size={22} className="gold" /> {streak(ps)}</>} sub={`recorde: ${bestStreak(ps)} dias`} />
         <Stat label="dias com meta cumprida" value={goalDays} />
         <Stat label="lições concluídas" value={`${lessonsDone}/${totalLessons}`} />
         <Stat label="palavras em revisão" value={Object.keys(ps.cards).length} sub={`${stages.maduro} maduras`} />
@@ -114,7 +115,7 @@ export function ProgressPage() {
               return {
                 label: (
                   <>
-                    {SKILL_ICONS[s]} {SKILL_LABELS[s]}
+                    <SkillIcon skill={s} size={16} /> {SKILL_LABELS[s]}
                   </>
                 ),
                 value: pct,

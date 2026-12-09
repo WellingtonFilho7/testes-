@@ -3,9 +3,11 @@ import { isScored, type Exercise, type MCExercise, type OrderExercise, type Type
 import { listenOnce, recognitionSupported, recorderSupported, startRecording, hasVoice } from '../core/speech';
 import { useAppState } from '../core/store';
 import { checkAnswer, keywordCoverage, shuffle, similarity, wordCount, type AnswerVerdict } from '../core/text';
-import { SKILL_ICONS, SKILL_LABELS, type LanguagePack, type PracticalTask, type PronunciationItem, type Skill, type WritingPrompt } from '../core/types';
+import { SKILL_LABELS, type LanguagePack, type PracticalTask, type PronunciationItem, type Skill, type WritingPrompt } from '../core/types';
 import { Keyboard } from './Keyboard';
 import { ProgressBar, Rich, SpeakButton, Target } from './ui';
+import { Icon, SkillIcon } from './Icon';
+import { GlossText } from './Gloss';
 
 export interface RunResult {
   score: number;
@@ -87,7 +89,7 @@ export function ExerciseRunner({ pack, exercises, title, mode = 'practice', time
     <div className="runner">
       <div className="runner-top">
         <button className="btn btn-ghost" onClick={onExit} aria-label="Sair da sessão">
-          ✕
+          <Icon name="close" size={22} />
         </button>
         <div className="runner-progress">
           <div className="runner-title">{title}</div>
@@ -95,7 +97,7 @@ export function ExerciseRunner({ pack, exercises, title, mode = 'practice', time
         </div>
         {remaining !== null && (
           <div className={`timer ${remaining < 60 ? 'warn' : ''}`} aria-live="off">
-            ⏱ {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}
+            <Icon name="clock" size={16} /> {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}
           </div>
         )}
         <div className="runner-count">
@@ -138,7 +140,7 @@ function ExerciseView({ pack, ex, mode, onDone }: { pack: LanguagePack; ex: Exer
             ))}
           </div>
           <button className="btn btn-primary" onClick={() => onDone()}>
-            Praticar →
+            Praticar
           </button>
         </div>
       );
@@ -162,13 +164,13 @@ function ExerciseView({ pack, ex, mode, onDone }: { pack: LanguagePack; ex: Exer
 function SkillTag({ skill }: { skill: Skill }) {
   return (
     <div className={`skill-tag skill-${skill}`}>
-      {SKILL_ICONS[skill]} {SKILL_LABELS[skill]}
+      <SkillIcon skill={skill} size={16} /> {SKILL_LABELS[skill]}
     </div>
   );
 }
 
 function Feedback({ verdict, children }: { verdict: 'correct' | 'wrong' | 'typo' | 'partial'; children?: React.ReactNode }) {
-  const label = { correct: '✔ Correto!', wrong: '✘ Não foi dessa vez', typo: '≈ Quase! (erro de digitação)', partial: '◐ Parcialmente correto' }[verdict];
+  const label = { correct: 'Correto!', wrong: 'Não foi dessa vez', typo: 'Quase: só um erro de digitação', partial: 'Parcialmente correto' }[verdict];
   return (
     <div className={`feedback fb-${verdict}`} role="status">
       <strong>{label}</strong>
@@ -202,7 +204,7 @@ function LearnView({ pack, items, onDone }: { pack: LanguagePack; items: import(
         ))}
       </div>
       <button className="btn btn-primary" onClick={onDone}>
-        Começar exercícios →
+        Começar exercícios
       </button>
     </div>
   );
@@ -216,11 +218,9 @@ function ReadIntro({ pack, ex, onDone }: { pack: LanguagePack; ex: Extract<Exerc
     <div className="ex">
       <SkillTag skill="leitura" />
       <h2>{ex.text.title}</h2>
-      <p className="muted">Leia o texto com atenção. Tente entender sem a tradução primeiro.</p>
+      <p className="muted">Leia com calma e tente entender sem a tradução. Toque numa palavra para ver o significado e ouvir.</p>
       <div className="passage">
-        <Target pack={pack} as="p" className="passage-text">
-          {ex.text.text}
-        </Target>
+        <GlossText pack={pack} text={ex.text.text} className="passage-text" />
         <SpeakButton pack={pack} text={ex.text.text} size="lg" label="Ouvir o texto" />
       </div>
       {ex.text.glossary && (
@@ -238,7 +238,7 @@ function ReadIntro({ pack, ex, onDone }: { pack: LanguagePack; ex: Extract<Exerc
       </button>
       {showTr && <p className="translation">{ex.text.translation}</p>}
       <button className="btn btn-primary" onClick={onDone}>
-        Responder perguntas →
+        Responder perguntas
       </button>
     </div>
   );
@@ -310,7 +310,7 @@ function MCView({ pack, ex, mode, onDone }: { pack: LanguagePack; ex: MCExercise
         <>
           <Feedback verdict={correct ? 'correct' : 'wrong'}>{ex.explanation && <p><Rich text={ex.explanation} /></p>}</Feedback>
           <button className="btn btn-primary" onClick={() => onDone(correct ? 1 : 0)} autoFocus>
-            Continuar →
+            Continuar
           </button>
         </>
       )}
@@ -379,7 +379,7 @@ function TypeView({ pack, ex, onDone }: { pack: LanguagePack; ex: TypeExercise; 
       </div>
       {ex.hint && (
         <button className="btn btn-ghost small" onClick={() => setShowHint(true)} disabled={showHint}>
-          {showHint ? `Dica: ${ex.hint}` : '💡 Ver dica'}
+          {showHint ? `Dica: ${ex.hint}` : <><Icon name="bulb" size={16} /> Ver dica</>}
         </button>
       )}
       <form
@@ -406,7 +406,7 @@ function TypeView({ pack, ex, onDone }: { pack: LanguagePack; ex: TypeExercise; 
         {ex.answerInTarget && pack.language.keyboard && !verdict && (
           <>
             <button type="button" className="btn btn-ghost small" onClick={() => setShowKb(!showKb)}>
-              ⌨ {showKb ? 'Ocultar teclado' : 'Mostrar teclado'}
+              <Icon name="keyboard" size={18} /> {showKb ? 'Ocultar teclado' : 'Mostrar teclado'}
             </button>
             {showKb && <Keyboard pack={pack} {...kb} />}
           </>
@@ -422,7 +422,7 @@ function TypeView({ pack, ex, onDone }: { pack: LanguagePack; ex: TypeExercise; 
           </Feedback>
         )}
         <button type="submit" className="btn btn-primary" disabled={!value.trim() && !verdict}>
-          {verdict ? 'Continuar →' : 'Verificar'}
+          {verdict ? 'Continuar' : 'Verificar'}
         </button>
         {!verdict && (
           <button type="button" className="btn btn-ghost" onClick={() => setVerdict('wrong')}>
@@ -482,7 +482,7 @@ function OrderView({ pack, ex, onDone }: { pack: LanguagePack; ex: OrderExercise
         disabled={checked === null && picked.length !== bank.length}
         onClick={() => (checked === null ? setChecked(correct) : onDone(correct ? 1 : 0))}
       >
-        {checked === null ? 'Verificar' : 'Continuar →'}
+        {checked === null ? 'Verificar' : 'Continuar'}
       </button>
     </div>
   );
@@ -555,7 +555,7 @@ function SpeakView({ pack, item, onDone }: { pack: LanguagePack; item: Pronuncia
       </div>
       <div className="translit">{item.translit}</div>
       <div className="muted">{item.meaning}</div>
-      {item.tip && <p className="tip">💡 {item.tip}</p>}
+      {item.tip && <p className="tip"><Icon name="bulb" size={18} /> <span>{item.tip}</span></p>}
       {!hasVoice(pack.language.speechLang) && (
         <p className="warn-box">Seu dispositivo não tem uma voz em {pack.language.name} instalada; o áudio pode soar estranho. Use a transliteração como guia.</p>
       )}
@@ -563,12 +563,12 @@ function SpeakView({ pack, item, onDone }: { pack: LanguagePack; item: Pronuncia
       <div className="speak-actions">
         {canRecognize && (
           <button className={`btn btn-primary ${state === 'listening' ? 'pulse' : ''}`} onClick={state === 'listening' ? () => stopRef.current?.() : tryRecognize}>
-            {state === 'listening' ? '🎙️ Ouvindo… (toque para parar)' : '🎙️ Falar e avaliar'}
+            <Icon name="mic" size={20} /> {state === 'listening' ? 'Ouvindo… (toque para parar)' : 'Falar e avaliar'}
           </button>
         )}
         {recorderSupported() && (
           <button className={`btn ${state === 'recording' ? 'btn-danger pulse' : 'btn-secondary'}`} onClick={toggleRecord} disabled={state === 'listening'}>
-            {state === 'recording' ? '⏹ Parar gravação' : '⏺ Gravar e comparar'}
+            {state === 'recording' ? <><Icon name="stop" size={16} /> Parar gravação</> : <><Icon name="record" size={16} /> Gravar e comparar</>}
           </button>
         )}
       </div>
@@ -604,7 +604,7 @@ function SpeakView({ pack, item, onDone }: { pack: LanguagePack; item: Pronuncia
       {!canRecognize && !recorderSupported() && <p className="muted">Seu navegador não permite usar o microfone aqui. Repita em voz alta e avalie você mesmo.</p>}
       <div className="row">
         <button className="btn btn-primary" onClick={() => onDone(final ?? 0.5)} disabled={final === null && (canRecognize || recorderSupported())}>
-          Continuar →
+          Continuar
         </button>
         {final === null && (
           <button className="btn btn-ghost" onClick={() => onDone(0.5)}>
@@ -660,7 +660,7 @@ function WriteView({ pack, prompt, onDone }: { pack: LanguagePack; prompt: Writi
         </span>
         {pack.language.keyboard && (
           <button type="button" className="btn btn-ghost small" onClick={() => setShowKb(!showKb)}>
-            ⌨ {showKb ? 'Ocultar teclado' : 'Teclado'}
+            <Icon name="keyboard" size={18} /> {showKb ? 'Ocultar teclado' : 'Teclado'}
           </button>
         )}
       </div>
@@ -676,7 +676,7 @@ function WriteView({ pack, prompt, onDone }: { pack: LanguagePack; prompt: Writi
           <ul className="checks">
             {prompt.keywordGroups.map((g, i) => (
               <li key={i} className={coverage[i] ? 'ok' : 'miss'}>
-                {coverage[i] ? '✔' : '○'} <Target pack={pack}>{g.join(' / ')}</Target>
+                <span className={`cov ${coverage[i] ? 'on' : ''}`} aria-label={coverage[i] ? 'usada' : 'ainda não usada'}>{coverage[i] ? <Icon name="check" size={14} /> : null}</span> <Target pack={pack}>{g.join(' / ')}</Target>
               </li>
             ))}
           </ul>
@@ -702,7 +702,7 @@ function WriteView({ pack, prompt, onDone }: { pack: LanguagePack; prompt: Writi
           <div className="row space">
             <strong>Nota estimada: {Math.round(score * 100)}%</strong>
             <button className="btn btn-primary" onClick={() => onDone(score)}>
-              Concluir →
+              Concluir
             </button>
           </div>
         </div>
@@ -721,7 +721,7 @@ function PracticalView({ task, onDone }: { task: PracticalTask; onDone: (s: numb
       <SkillTag skill="pratica" />
       <h2>{task.title}</h2>
       <p>{task.description}</p>
-      <p className="muted">⏱ cerca de {task.minutes} min · Habilidade: {SKILL_LABELS[task.skill]}</p>
+      <p className="muted meta"><span><Icon name="clock" size={16} /> cerca de {task.minutes} min</span><span><SkillIcon skill={task.skill} size={16} /> {SKILL_LABELS[task.skill]}</span></p>
       <ul className="checks">
         {task.steps.map((s, i) => (
           <li key={i}>
@@ -733,7 +733,7 @@ function PracticalView({ task, onDone }: { task: PracticalTask; onDone: (s: numb
       </ul>
       <div className="row">
         <button className="btn btn-primary" disabled={count === 0} onClick={() => onDone(count / task.steps.length)}>
-          {count === task.steps.length ? 'Concluí a atividade ✔' : `Concluir (${count}/${task.steps.length} etapas)`}
+          {count === task.steps.length ? 'Concluí a atividade' : `Concluir (${count}/${task.steps.length} etapas)`}
         </button>
       </div>
     </div>

@@ -3,7 +3,14 @@ import { emptyPackState, useAppState, type PackState } from '../core/store';
 import { SKILL_LABELS, type LanguagePack, type Skill } from '../core/types';
 import { getPack, PACKS } from '../packs';
 import type { RunResult } from '../components/ExerciseRunner';
-import { Rich, Target } from '../components/ui';
+import { Rich, Ring, Target } from '../components/ui';
+import { Icon } from '../components/Icon';
+
+/** Elogio no idioma estudado, mostrado no fim de uma boa sessão. */
+const PRAISE: Record<string, { text: string; translit: string; meaning: string }> = {
+  he: { text: 'כָּל הַכָּבוֹד!', translit: 'kol ha-kavód', meaning: 'parabéns, mandou bem' },
+  es: { text: '¡Muy bien!', translit: 'muy bien', meaning: 'muito bem' },
+};
 
 export function useActive(): { pack: LanguagePack; ps: PackState } {
   const s = useAppState();
@@ -31,12 +38,26 @@ export function ResultScreen({
   extra?: React.ReactNode;
 }) {
   const pct = Math.round(result.score * 100);
-  const msg = pct >= 90 ? 'Excelente! 🎉' : pct >= 70 ? 'Muito bem! 👏' : pct >= 50 ? 'Bom progresso — revise os pontos fracos.' : 'Vale a pena repetir esta atividade.';
+  const msg = pct >= 90 ? 'Excelente!' : pct >= 70 ? 'Muito bem!' : pct >= 50 ? 'Bom progresso. Revise os pontos marcados abaixo.' : 'Vale a pena repetir esta atividade.';
+  const praise = PRAISE[pack.language.code];
+  const celebrate = !result.total || pct >= 70;
   const wrong = result.answers.filter((a) => a.score < 1);
   return (
     <div className="result">
       <h1>{title}</h1>
-      <div className="result-score">{result.total ? `${pct}%` : '✔'}</div>
+      <div className={`result-seal ${celebrate ? 'win' : ''}`}>
+        <Ring value={result.total ? result.score : 1} size={148} stroke={12}>
+          {result.total ? <strong>{pct}%</strong> : <Icon name="check" size={44} />}
+        </Ring>
+      </div>
+      {celebrate && praise && (
+        <p className="result-praise">
+          <Target pack={pack}>{praise.text}</Target>
+          <span className="muted small">
+            {praise.translit}: {praise.meaning}
+          </span>
+        </p>
+      )}
       <p className="lead">{result.total ? msg : 'Atividade concluída!'}</p>
       <div className="result-stats">
         {result.total > 0 && (
@@ -98,7 +119,7 @@ function ReviewItem({ pack, ex }: { pack: LanguagePack; ex: Exercise }) {
       <div className="review-item">
         {ex.promptInTarget ? <Target pack={pack} as="div">{ex.prompt}</Target> : <div><Rich text={ex.prompt} /></div>}
         <div className="good-text">
-          ✔ {ex.optionsInTarget ? <Target pack={pack}>{ex.options[ex.answer]}</Target> : ex.options[ex.answer]}
+          <Icon name="check" size={16} /> {ex.optionsInTarget ? <Target pack={pack}>{ex.options[ex.answer]}</Target> : ex.options[ex.answer]}
         </div>
         {ex.explanation && (
           <div className="muted">
@@ -112,7 +133,7 @@ function ReviewItem({ pack, ex }: { pack: LanguagePack; ex: Exercise }) {
       <div className="review-item">
         <div>{ex.prompt}</div>
         <div className="good-text">
-          ✔ <Target pack={pack}>{ex.answers[0]}</Target>
+          <Icon name="check" size={16} /> <Target pack={pack}>{ex.answers[0]}</Target>
         </div>
       </div>
     );
@@ -121,7 +142,7 @@ function ReviewItem({ pack, ex }: { pack: LanguagePack; ex: Exercise }) {
       <div className="review-item">
         <div>{ex.meaning}</div>
         <div className="good-text">
-          ✔ <Target pack={pack}>{ex.words.join(' ')}</Target>
+          <Icon name="check" size={16} /> <Target pack={pack}>{ex.words.join(' ')}</Target>
         </div>
       </div>
     );

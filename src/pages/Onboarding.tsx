@@ -9,6 +9,7 @@ import { getState, setActivePack, updatePack, type Profile } from '../core/store
 import type { LanguagePack } from '../core/types';
 import { getPack, PACKS } from '../packs';
 import { navigate } from '../router';
+import { Icon } from '../components/Icon';
 
 export function Onboarding() {
   const existing = getState();
@@ -128,7 +129,7 @@ export function Onboarding() {
         <Card title="Qual é o seu nível atual?">
           <p className="muted">Escolha o nível em que você quer começar. Se não tiver certeza, faça o teste de nivelamento (cerca de {pack.levels.length * 3} questões).</p>
           <button className="btn btn-secondary" onClick={() => setTest(placementTest(pack, 3))}>
-            🎯 Fazer teste de nivelamento
+            <Icon name="target" size={18} /> Fazer teste de nivelamento
           </button>
           {placementMsg && <p className="info-box">{placementMsg}</p>}
           <LevelPicker pack={pack} value={startLevel} onChange={setStartLevel} />
@@ -160,7 +161,7 @@ export function Onboarding() {
         <Card title="Seu plano de estudos">
           <ul className="plan-summary">
             <li>
-              <strong>Trilha:</strong> {pack.levels[startIdx].name} → {pack.levels[Math.max(startIdx, targetIdx)].name} ({plan.pendingLessons} lições)
+              <strong>Trilha:</strong> de {pack.levels[startIdx].name} até {pack.levels[Math.max(startIdx, targetIdx)].name} ({plan.pendingLessons} lições)
             </li>
             <li>
               <strong>Ritmo:</strong> {dailyMinutes} min/dia, {studyDays.length} dia(s) por semana ({studyDays.map((d) => WEEKDAY_SHORT[d]).join(', ')})
@@ -177,7 +178,7 @@ export function Onboarding() {
           </ul>
           <p className={`info-box feas-${plan.feasibility}`}>{FEASIBILITY_TEXT[plan.feasibility]}</p>
           <p className="muted small">Cada dia combina lições novas (~75% do tempo) com revisão de flashcards (~25%). Se você atrasar, o app mostra o atraso e redistribui as lições com um toque.</p>
-          <Nav onBack={() => setStep(3)} onNext={finish} nextLabel="Começar a estudar 🚀" />
+          <Nav onBack={() => setStep(3)} onNext={finish} nextLabel="Começar a estudar" />
         </Card>
       )}
     </div>
@@ -189,7 +190,7 @@ function Nav({ onBack, onNext, nextLabel = 'Continuar', disabled }: { onBack?: (
     <div className="row space nav-row">
       {onBack ? (
         <button className="btn btn-ghost" onClick={onBack}>
-          ← Voltar
+          <Icon name="back" size={18} /> Voltar
         </button>
       ) : (
         <span />

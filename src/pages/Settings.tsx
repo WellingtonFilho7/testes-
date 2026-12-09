@@ -7,6 +7,7 @@ import { defaultState, getState, replaceState, setActivePack, updateSettings, us
 import { PACKS } from '../packs';
 import { navigate } from '../router';
 import { useActive } from './common';
+import { Icon } from '../components/Icon';
 
 export function SettingsPage() {
   const s = useAppState();
@@ -85,14 +86,14 @@ export function SettingsPage() {
         </label>
         <div className="info-box small">
           <p>
-            <strong>Voz em {pack.language.name}:</strong> {voiceOk ? '✔ disponível' : '✘ não encontrada neste dispositivo'}{' '}
+            <strong>Voz em {pack.language.name}:</strong> {voiceOk ? 'disponível' : 'não encontrada neste dispositivo'}{' '}
             <button className="btn btn-ghost small" onClick={() => speak(pack.language.code === 'he' ? 'שלום, מה שלומך?' : 'Hola, ¿qué tal?', pack.language.speechLang)}>
-              🔊 Testar
+              <Icon name="speaker" size={18} /> Testar
             </button>
           </p>
           {!voiceOk && <p>Instale a voz do idioma nas configurações de acessibilidade/texto-para-fala do sistema (Android, iOS, Windows e macOS oferecem vozes gratuitas) e recarregue a página.</p>}
           <p>
-            <strong>Reconhecimento de fala:</strong> {recognitionSupported() ? '✔ disponível' : '✘ indisponível neste navegador (use Chrome/Edge para avaliação automática da pronúncia; a gravação com autoavaliação funciona nos demais).'}
+            <strong>Reconhecimento de fala:</strong> {recognitionSupported() ? 'disponível' : 'indisponível neste navegador (use Chrome/Edge para avaliação automática da pronúncia; a gravação com autoavaliação funciona nos demais).'}
           </p>
         </div>
       </Card>
@@ -101,10 +102,10 @@ export function SettingsPage() {
         <p className="muted small">Tudo fica salvo apenas neste navegador. Faça backups para não perder o progresso ou para levar para outro dispositivo.</p>
         <div className="row">
           <button className="btn btn-secondary" onClick={() => downloadFile(`backup-estudos-${today()}.json`, JSON.stringify(getState(), null, 2), 'application/json')}>
-            ⬇ Exportar backup
+            Exportar backup
           </button>
           <button className="btn btn-secondary" onClick={() => fileRef.current?.click()}>
-            ⬆ Importar backup
+            Importar backup
           </button>
           <input
             ref={fileRef}

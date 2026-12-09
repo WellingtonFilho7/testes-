@@ -7,6 +7,7 @@ import { updatePack, updateReminders, useAppState } from '../core/store';
 import { navigate } from '../router';
 import { useActive } from './common';
 import { AvailabilityFields, LevelPicker } from './Onboarding';
+import { Icon } from '../components/Icon';
 
 export function GoalsPage() {
   const { pack, ps } = useActive();
@@ -76,11 +77,11 @@ export function GoalsPage() {
           <button className="btn btn-ghost" onClick={() => navigate('/onboarding')}>
             Refazer configuração inicial
           </button>
-          {saved && <span className="good-text">✔ Plano atualizado</span>}
+          {saved && <span className="good-text" role="status"><Icon name="check" size={16} /> Plano atualizado</span>}
         </div>
       </Card>
 
-      <Card title="🔔 Lembretes">
+      <Card title="Lembretes">
         <label className="toggle">
           <input type="checkbox" checked={reminders.enabled} onChange={(e) => updateReminders({ enabled: e.target.checked })} /> Ativar lembretes
         </label>
@@ -91,7 +92,7 @@ export function GoalsPage() {
               <span key={t} className="chip static">
                 {t}
                 <button className="chip-x" aria-label={`Remover ${t}`} onClick={() => updateReminders({ times: reminders.times.filter((x) => x !== t) })}>
-                  ✕
+                  <Icon name="close" size={16} />
                 </button>
               </span>
             ))}
@@ -125,7 +126,7 @@ export function GoalsPage() {
               <span className="muted">Seu navegador não suporta notificações.</span>
             ) : perm === 'granted' ? (
               <>
-                <span className="good-text">Permitidas ✔</span>{' '}
+                <span className="good-text"><Icon name="check" size={16} /> Permitidas</span>{' '}
                 <button className="btn btn-ghost small" onClick={() => notify('Teste de lembrete', 'Assim chegarão seus lembretes de estudo.')}>
                   Testar
                 </button>
@@ -157,7 +158,7 @@ export function GoalsPage() {
                 )
               }
             >
-              📅 Baixar lembretes (.ics)
+              <Icon name="calendar" size={18} /> Baixar lembretes (.ics)
             </button>
           </li>
         </ol>

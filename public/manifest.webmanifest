@@ -1,0 +1,11 @@
+{
+  "name": "Trilha de Idiomas",
+  "short_name": "Trilha",
+  "description": "Estudos de idiomas para provas de proficiência (hebraico YAEL e outros).",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2370cd",
+  "lang": "pt-BR",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
